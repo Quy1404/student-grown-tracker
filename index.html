@@ -1,0 +1,4052 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Student Growth Tracker • UEH</title>
+  <style>
+    :root {
+      --bg-app: #0c0e0d;
+      --bg-surface: #111312;
+      --bg-card: #1a1d1b;
+      --bg-card-hover: #222623;
+      --border: #2a312d;
+      --border-strong: #3a443e;
+      --text-main: #f3f5f4;
+      --text-muted: #a1aba5;
+      --white-card: #f3f5f4;
+      --white-text: #111312;
+      --white-muted: #525c56;
+      --green: #22c55e;
+      --green-hover: #16a34a;
+      --green-deep: #15803d;
+      --green-tint: rgba(34, 197, 94, 0.14);
+      --danger: #ef4444;
+      --danger-tint: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --warn-tint: rgba(245, 158, 11, 0.14);
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 820px;
+      min-height: 100vh;
+      background-color: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Sticky Top Header & Navigation */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(17, 19, 18, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--green-tint);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: var(--green);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: var(--text-main);
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--green);
+      color: #111312;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* Data Dropdown */
+    .dropdown-wrap {
+      position: relative;
+    }
+
+    .util-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .util-btn:hover {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 215px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      z-index: 45;
+    }
+
+    .dropdown-menu.open {
+      display: flex;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s ease;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-card-hover);
+      color: var(--green);
+    }
+
+    .dropdown-item.danger {
+      color: #fca5a5;
+    }
+
+    .dropdown-item.danger:hover {
+      background: var(--danger-tint);
+      color: #fecaca;
+    }
+
+    /* Top Page Switcher */
+    .top-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      margin-top: 12px;
+    }
+
+    .nav-tab {
+      padding: 10px 10px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-main);
+    }
+
+    .nav-tab.active {
+      background: var(--white-card);
+      color: var(--white-text);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .nav-tab .tab-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--green-tint);
+      color: var(--green);
+    }
+
+    .nav-tab.active .tab-pill {
+      background: rgba(21, 128, 61, 0.15);
+      color: var(--green-deep);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 16px;
+      padding-bottom: 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* White Contrast Hero Card */
+    .hero-card {
+      background: var(--white-card);
+      color: var(--white-text);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--green-deep);
+      background: rgba(21, 128, 61, 0.12);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .hero-score-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .hero-score {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1;
+      color: var(--white-text);
+    }
+
+    .hero-max {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--white-muted);
+    }
+
+    .hero-meta {
+      font-size: 12px;
+      color: var(--white-muted);
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta strong {
+      color: var(--green-deep);
+      font-weight: 800;
+    }
+
+    .hero-notice {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(217, 119, 6, 0.12);
+      border: 1px solid rgba(217, 119, 6, 0.28);
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sync-banner {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(21, 128, 61, 0.1);
+      border: 1px solid rgba(21, 128, 61, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--white-text);
+    }
+
+    .standing-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(21, 128, 61, 0.14);
+      color: var(--green-deep);
+      border: 1px solid rgba(21, 128, 61, 0.25);
+    }
+
+    .standing-badge.warn {
+      background: rgba(217, 119, 6, 0.14);
+      color: #b45309;
+      border-color: rgba(217, 119, 6, 0.28);
+    }
+
+    .standing-badge.danger {
+      background: rgba(220, 38, 38, 0.12);
+      color: #b91c1c;
+      border-color: rgba(220, 38, 38, 0.25);
+    }
+
+    /* Scale Switch */
+    .scale-switch {
+      display: inline-flex;
+      background: rgba(17, 19, 18, 0.08);
+      padding: 3px;
+      border-radius: 11px;
+      flex-shrink: 0;
+    }
+
+    .scale-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--white-muted);
+      transition: all 0.15s ease;
+    }
+
+    .scale-btn.active {
+      background: #111312;
+      color: #f3f5f4;
+    }
+
+    /* Dark Card */
+    .dark-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Semester Bar Chart */
+    .bar-chart-grid {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      height: 132px;
+      padding: 18px 8px 6px;
+      overflow-x: auto;
+    }
+
+    .bar-col {
+      flex: 1;
+      min-width: 64px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .bar-val {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .bar-track {
+      width: 100%;
+      max-width: 44px;
+      height: 76px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .bar-fill {
+      width: 100%;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      transition: height 0.3s ease;
+    }
+
+    .bar-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Two Calculators Grid */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .tools-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Buttons & Pills */
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .pill-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      padding: 7px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      color: var(--text-main);
+    }
+
+    .filter-pill.active {
+      background: var(--green);
+      color: #111312;
+      border-color: var(--green);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      border-radius: 13px;
+      background: var(--green);
+      color: #111312;
+      font-size: 13px;
+      font-weight: 800;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--green-hover);
+    }
+
+    .btn-primary.full {
+      width: 100%;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* Course List */
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .course-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 13px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: border-color 0.15s ease;
+    }
+
+    .course-row:hover {
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    .course-info {
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .course-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .course-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .grade-chip {
+      min-width: 46px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      background: var(--green-tint);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .grade-chip.mid {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .grade-chip.fail {
+      background: var(--danger-tint);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-main);
+      border-color: var(--green);
+    }
+
+    .icon-btn.del:hover {
+      color: #fca5a5;
+      border-color: var(--danger);
+      background: var(--danger-tint);
+    }
+
+    /* Form & Calculator Inputs */
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input-box:focus {
+      border-color: var(--green);
+    }
+
+    .comp-table-head {
+      display: grid;
+      grid-template-columns: 1.45fr 0.78fr 0.78fr 28px;
+      gap: 6px;
+      padding: 0 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .comp-item-row {
+      display: grid;
+      grid-template-columns: 1.45fr 0.78fr 0.78fr 28px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .comp-input {
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .comp-input:focus {
+      border-color: var(--green);
+    }
+
+    .comp-input.num {
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .weight-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--green-tint);
+      color: var(--green);
+    }
+
+    .weight-badge.warn {
+      background: var(--warn-tint);
+      color: #fbbf24;
+    }
+
+    .calc-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .calc-panel.success {
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .calc-panel.warn {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .target-grade-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .target-grade-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .target-grade-cell.ok {
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .target-grade-cell.impossible {
+      opacity: 0.62;
+    }
+
+    /* DRL Section & Criteria */
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(17, 19, 18, 0.12);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--green-deep);
+      transition: width 0.25s ease;
+    }
+
+    .facet-pills {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .facet-mini {
+      background: #ffffff;
+      border: 1px solid rgba(17, 19, 18, 0.08);
+      border-radius: 11px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .facet-mini-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--white-muted);
+    }
+
+    .facet-mini-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green-deep);
+      margin-top: 1px;
+    }
+
+    .facet-mini-cap {
+      font-size: 9px;
+      font-weight: 800;
+      color: #b45309;
+    }
+
+    .toggle-card-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .toggle-card-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .switch-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      text-align: left;
+    }
+
+    .switch-tile.on {
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .switch-pill {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .switch-pill::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .switch-tile.on .switch-pill {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .switch-tile.on .switch-pill::after {
+      left: 20px;
+      background: #111312;
+    }
+
+    .search-bar-wrap {
+      position: relative;
+    }
+
+    .search-bar-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 36px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--green);
+    }
+
+    .drl-section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drl-sec-badge {
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    .crit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .crit-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+    }
+
+    .crit-card.active {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.04);
+    }
+
+    .crit-card.penalty.active {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .crit-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .crit-check-area {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .crit-check-area.clickable {
+      cursor: pointer;
+    }
+
+    .checkbox-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: transparent;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .checkbox-box.checked {
+      background: var(--green);
+      border-color: var(--green);
+      color: #111312;
+    }
+
+    .checkbox-box.penalty.checked {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .crit-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .code-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .preset-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--green-tint);
+      color: var(--green);
+    }
+
+    .crit-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.38;
+    }
+
+    .crit-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .crit-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .crit-pts {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .crit-pts.earned {
+      color: var(--green);
+    }
+
+    .crit-pts.penalty {
+      color: #fca5a5;
+    }
+
+    .counter-ctrl {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+
+    .counter-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .counter-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--green);
+    }
+
+    .counter-val {
+      min-width: 24px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .crit-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+
+    .proof-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .proof-btn:hover {
+      border-color: var(--green);
+      color: var(--text-main);
+    }
+
+    .proof-btn.has-proof {
+      background: var(--green-tint);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: var(--green);
+    }
+
+    .inline-select-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mini-choice {
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .mini-choice.active {
+      background: var(--green);
+      color: #111312;
+      border-color: var(--green);
+    }
+
+    /* Bottom Sheet / Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (min-width: 560px) {
+      .modal-panel {
+        border-radius: 24px;
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .quick-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .quick-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .pick-btn {
+      padding: 8px 4px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    .pick-btn:hover {
+      border-color: var(--green);
+    }
+
+    .pick-btn.active {
+      background: var(--green);
+      color: #111312;
+      border-color: var(--green);
+    }
+
+    .proof-item-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px;
+      margin-bottom: 8px;
+    }
+
+    .proof-thumb {
+      max-width: 100%;
+      max-height: 150px;
+      border-radius: 10px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 60;
+      background: var(--white-card);
+      color: var(--white-text);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(21, 128, 61, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-undo-btn {
+      color: var(--green-deep);
+      font-weight: 900;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      padding-left: 6px;
+      border-left: 1px solid rgba(17, 19, 18, 0.15);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Top Header & Navigation -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-logo">UEH</div>
+          <div>
+            <div class="brand-title-row">
+              <span class="brand-title">Student Growth Tracker</span>
+              <span class="brand-badge">UEH</span>
+            </div>
+            <div class="brand-sub">Tính GPA &amp; Điểm rèn luyện QĐ 3150</div>
+          </div>
+        </div>
+
+        <!-- Data Menu Dropdown -->
+        <div class="dropdown-wrap">
+          <button type="button" class="util-btn" data-action="toggle-data-menu" id="data-menu-btn">
+            <span>Dữ liệu</span>
+            <span>▾</span>
+          </button>
+          <div class="dropdown-menu" id="data-dropdown-menu">
+            <button type="button" class="dropdown-item" data-action="load-sample">
+              <span>Nạp dữ liệu mẫu UEH</span>
+              <span style="color:var(--green);">+</span>
+            </button>
+            <button type="button" class="dropdown-item" data-action="export-json">
+              <span>Xuất JSON</span>
+              <span>↓</span>
+            </button>
+            <button type="button" class="dropdown-item danger" data-action="confirm-reset-all">
+              <span>Xóa tất cả</span>
+              <span>✕</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav" aria-label="Điều hướng chính">
+        <button type="button" class="nav-tab active" data-action="switch-page" data-page="gpa" id="tab-gpa">
+          <span>Tính GPA</span>
+          <span class="tab-pill" id="pill-gpa">0.00</span>
+        </button>
+        <button type="button" class="nav-tab" data-action="switch-page" data-page="drl" id="tab-drl">
+          <span>Điểm rèn luyện</span>
+          <span class="tab-pill" id="pill-drl">50đ</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main class="main-content" id="main-content"></main>
+
+    <!-- Modal / Bottom Sheet -->
+    <div class="modal-backdrop" id="modal-backdrop" data-action="backdrop-close">
+      <div class="modal-panel" id="modal-panel"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <span id="toast-msg">Đã lưu</span>
+      <button type="button" class="toast-undo-btn" id="toast-undo" data-action="undo-delete-course" style="display:none;">Hoàn tác</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. SAFE STORAGE (In-Memory Fallback for Sandboxed Previews)
+      // =========================================================================
+      const STORAGE_KEY = 'ueh_sgt_v8_state';
+      const memStore = {};
+
+      const safeStorage = {
+        get(k) {
+          try {
+            const v = window.localStorage.getItem(k);
+            return v !== null ? v : (memStore[k] || null);
+          } catch (e) {
+            return memStore[k] || null;
+          }
+        },
+        set(k, v) {
+          memStore[k] = v;
+          try {
+            window.localStorage.setItem(k, v);
+          } catch (e) {
+            // Keep in RAM if localStorage is restricted
+          }
+        }
+      };
+
+      // =========================================================================
+      // 2. UEH GRADE TABLE (A+ -> F) & NUMBER PARSING
+      // =========================================================================
+      const UEH_GRADES = [
+        { letter: 'A+', gpa4: 4.0, default10: 9.0, min10: 8.5, range: '8.5–10' },
+        { letter: 'A',  gpa4: 3.7, default10: 8.2, min10: 8.0, range: '8.0–8.4' },
+        { letter: 'B+', gpa4: 3.5, default10: 7.5, min10: 7.0, range: '7.0–7.9' },
+        { letter: 'B',  gpa4: 3.0, default10: 6.7, min10: 6.5, range: '6.5–6.9' },
+        { letter: 'C+', gpa4: 2.5, default10: 6.0, min10: 5.5, range: '5.5–6.4' },
+        { letter: 'C',  gpa4: 2.0, default10: 5.2, min10: 5.0, range: '5.0–5.4' },
+        { letter: 'D+', gpa4: 1.5, default10: 4.5, min10: 4.0, range: '4.0–4.9' },
+        { letter: 'D',  gpa4: 1.0, default10: 3.5, min10: 3.0, range: '3.0–3.9' },
+        { letter: 'F',  gpa4: 0.0, default10: 0.0, min10: 0.0, range: '<3.0' }
+      ];
+
+      const TARGET_MILESTONES = [
+        { letter: 'A+', min10: 8.5 },
+        { letter: 'A',  min10: 8.0 },
+        { letter: 'B+', min10: 7.0 },
+        { letter: 'B',  min10: 6.5 },
+        { letter: 'C+', min10: 5.5 },
+        { letter: 'C',  min10: 5.0 },
+        { letter: 'D+', min10: 4.0 },
+        { letter: 'D',  min10: 3.0 }
+      ];
+
+      function parseFlexNumber(raw) {
+        if (raw === undefined || raw === null) return NaN;
+        const cleaned = String(raw).trim().replace(/,/g, '.');
+        if (cleaned === '') return NaN;
+        const num = Number(cleaned);
+        return isFinite(num) ? num : NaN;
+      }
+
+      function score10ToGrade(score) {
+        const s = Math.max(0, Math.min(10, Number(score) || 0));
+        if (s >= 8.5) return UEH_GRADES[0];
+        if (s >= 8.0) return UEH_GRADES[1];
+        if (s >= 7.0) return UEH_GRADES[2];
+        if (s >= 6.5) return UEH_GRADES[3];
+        if (s >= 5.5) return UEH_GRADES[4];
+        if (s >= 5.0) return UEH_GRADES[5];
+        if (s >= 4.0) return UEH_GRADES[6];
+        if (s >= 3.0) return UEH_GRADES[7];
+        return UEH_GRADES[8];
+      }
+
+      function letterToGrade(letter) {
+        if (letter === 'F+') return UEH_GRADES[8];
+        return UEH_GRADES.find(g => g.letter === letter) || UEH_GRADES[1];
+      }
+
+      // =========================================================================
+      // 3. COMPLETE DRL CRITERIA (QĐ 3150/QĐ-ĐHKT-CSNH ngày 07/07/2026 - ĐT 1 ĐHCQ)
+      //    50 base points = 1.1 (15đ) + 2.1 (10đ) + 3.1 (5đ) + 4.1 (10đ) + 5.1 (10đ)
+      //    4.2 (Kê khai nội/ngoại trú +5đ) is a separate selectable checkbox + proof!
+      // =========================================================================
+      const DRL_SECTIONS = [
+        {
+          id: 'm1',
+          num: 1,
+          title: 'Mặt 1 · Chấp hành pháp luật & nội quy, quy chế của UEH',
+          max: 25,
+          items: [
+            {
+              id: '1.1',
+              code: '1.1',
+              title: 'Ý thức chấp hành quy định pháp luật, chấp hành nội quy, quy chế tại UEH',
+              note: 'Điểm nền có sẵn (+15đ) do Ban Chăm sóc người học ghi nhận.',
+              type: 'preset',
+              points: 15
+            },
+            {
+              id: '1.2.1',
+              code: '1.2.1',
+              title: 'Tham gia Tuần sinh hoạt công dân Sinh viên (đợt học chính thức)',
+              note: 'Đạt yêu cầu bài thu hoạch đợt chính thức (từ 5 đến 10 điểm).',
+              type: 'range',
+              minVal: 5,
+              maxVal: 10,
+              defaultVal: 10,
+              exclusiveWith: '1.2.2'
+            },
+            {
+              id: '1.2.2',
+              code: '1.2.2',
+              title: 'Tham gia Tuần sinh hoạt công dân Sinh viên (đợt học bù)',
+              note: 'Hoàn thành Tuần sinh hoạt công dân đợt học bù (+5đ).',
+              type: 'checkbox',
+              points: 5,
+              exclusiveWith: '1.2.1'
+            },
+            {
+              id: '1.3.1',
+              code: '1.3.1',
+              title: 'Thiếu ý thức trong kê khai, bổ sung đánh giá kết quả rèn luyện',
+              note: 'Trừ 5đ/lần vi phạm (tối đa -10đ).',
+              type: 'counter',
+              points: -5,
+              maxCount: 2,
+              isPenalty: true
+            },
+            {
+              id: '1.3.2',
+              code: '1.3.2',
+              title: 'Vắng sinh hoạt lớp, sinh hoạt chính trị, vi phạm văn hóa trường học',
+              note: 'Trừ 2đ/lần vi phạm có đề xuất từ đơn vị phụ trách (tối đa -10đ).',
+              type: 'counter',
+              points: -2,
+              maxCount: 5,
+              isPenalty: true
+            },
+            {
+              id: '1.4.1',
+              code: '1.4.1',
+              title: 'Bị kỷ luật mức Khiển trách (có Quyết định Hội đồng Kỷ luật)',
+              note: 'Trừ 2đ/lần; xếp loại ĐRL học kỳ không vượt quá Khá.',
+              type: 'counter',
+              points: -2,
+              maxCount: 3,
+              isPenalty: true
+            },
+            {
+              id: '1.4.2',
+              code: '1.4.2',
+              title: 'Bị kỷ luật mức Cảnh cáo (có Quyết định Hội đồng Kỷ luật)',
+              note: 'Trừ 5đ/lần; xếp loại ĐRL học kỳ không vượt quá Trung bình.',
+              type: 'counter',
+              points: -5,
+              maxCount: 2,
+              isPenalty: true
+            },
+            {
+              id: '1.4.3',
+              code: '1.4.3',
+              title: 'Bị kỷ luật mức Đình chỉ học tập có thời hạn',
+              note: 'Trừ 10đ (không xét đánh giá trong thời gian bị đình chỉ).',
+              type: 'checkbox',
+              points: -10,
+              isPenalty: true
+            }
+          ]
+        },
+        {
+          id: 'm2',
+          num: 2,
+          title: 'Mặt 2 · Trách nhiệm, tinh thần & thái độ trong học tập tại UEH',
+          max: 20,
+          items: [
+            {
+              id: '2.1',
+              code: '2.1',
+              title: 'Ý thức, trách nhiệm trong học tập tại UEH',
+              note: 'Điểm nền có sẵn (+10đ) theo quy định CSNH.',
+              type: 'preset',
+              points: 10
+            },
+            {
+              id: '2.2.1',
+              code: '2.2.1',
+              title: 'Kết quả học tập (xếp loại theo điểm trung bình tích lũy GPA)',
+              note: 'Xuất sắc ≥3.6 (+5đ) · Giỏi ≥3.2 (+4đ) · Khá ≥2.5 (+3đ) · TB ≥2.0 (+2đ) · Kém ≥1.0 (+1đ).',
+              type: 'gpa_sync'
+            },
+            {
+              id: '2.3.1',
+              code: '2.3.1',
+              title: 'Tham gia trao đổi sinh viên trong nước với tư cách sinh viên UEH',
+              note: 'Ngắn hạn dưới 4 tuần (+3đ) hoặc dài hạn từ 4 tuần trở lên (+5đ).',
+              type: 'choice',
+              options: [
+                { label: 'Trong nước <4 tuần +3đ', pts: 3 },
+                { label: 'Trong nước ≥4 tuần +5đ', pts: 5 }
+              ]
+            },
+            {
+              id: '2.3.2',
+              code: '2.3.2',
+              title: 'Tham gia trao đổi sinh viên quốc tế với tư cách sinh viên UEH',
+              note: 'Ngắn hạn dưới 4 tuần (+5đ) hoặc dài hạn từ 4 tuần trở lên (+10đ).',
+              type: 'choice',
+              options: [
+                { label: 'Quốc tế <4 tuần +5đ', pts: 5 },
+                { label: 'Quốc tế ≥4 tuần +10đ', pts: 10 }
+              ]
+            },
+            {
+              id: '2.4',
+              code: '2.4',
+              title: 'Thành viên đội tuyển UEH dự thi học thuật, NCKH, khởi nghiệp cấp trên',
+              note: '+5đ/cuộc thi (tối đa 10đ).',
+              type: 'counter',
+              points: 5,
+              maxCount: 2
+            },
+            {
+              id: '2.5',
+              code: '2.5',
+              title: 'Hoàn thành học phần Thực tập và tốt nghiệp',
+              note: 'Sinh viên hoàn thành học phần Thực tập và tốt nghiệp (+5đ).',
+              type: 'checkbox',
+              points: 5
+            },
+            {
+              id: '2.6.1',
+              code: '2.6.1',
+              title: 'Nghiên cứu khoa học / bài báo kỷ yếu cấp Khoa, Viện, Đoàn-Hội khoa, CLB',
+              note: '+1.5đ/đề tài (tối đa 3đ).',
+              type: 'counter',
+              points: 1.5,
+              maxCount: 2
+            },
+            {
+              id: '2.6.2',
+              code: '2.6.2',
+              title: 'Nghiên cứu khoa học / bài báo kỷ yếu cấp UEH, Trường thành viên, Phân hiệu',
+              note: '+2đ/đề tài (tối đa 4đ).',
+              type: 'counter',
+              points: 2,
+              maxCount: 2
+            },
+            {
+              id: '2.6.3',
+              code: '2.6.3',
+              title: 'Nghiên cứu khoa học / bài báo khoa học ngoài UEH (trong nước & quốc tế)',
+              note: '+5đ khi có công trình/bài báo khoa học ngoài UEH.',
+              type: 'checkbox',
+              points: 5
+            },
+            {
+              id: '2.7.1',
+              code: '2.7.1',
+              title: 'Là thành viên CLB, đội, nhóm về học thuật, khoa học, công nghệ, khởi nghiệp',
+              note: 'Thành viên sinh hoạt tích cực tại CLB/Đội/Nhóm học thuật UEH (+2đ).',
+              type: 'checkbox',
+              points: 2
+            },
+            {
+              id: '2.7.2',
+              code: '2.7.2',
+              title: 'Tham gia hoạt động tham quan doanh nghiệp (Company Tour)',
+              note: '+1đ/hoạt động (tối đa 5đ).',
+              type: 'counter',
+              points: 1,
+              maxCount: 5
+            },
+            {
+              id: '2.7.3.1',
+              code: '2.7.3.1',
+              title: 'Tham dự hoạt động ngoại khóa học thuật cấp UEH / Trường thành viên / Viện / Phân hiệu',
+              note: '+1đ/hoạt động (tối đa 5đ).',
+              type: 'counter',
+              points: 1,
+              maxCount: 5
+            },
+            {
+              id: '2.7.3.2',
+              code: '2.7.3.2',
+              title: 'Tham dự hoạt động ngoại khóa học thuật cấp Khoa / Viện / Đoàn-Hội khoa / CLB',
+              note: '+1đ/hoạt động (tối đa 5đ).',
+              type: 'counter',
+              points: 1,
+              maxCount: 5
+            },
+            {
+              id: '2.7.3.3',
+              code: '2.7.3.3',
+              title: 'Thành viên BTC hoạt động học thuật cấp UEH / Trường thành viên / Viện / Phân hiệu',
+              note: '+2đ/hoạt động (tối đa 5đ).',
+              type: 'counter',
+              points: 2,
+              maxCount: 3,
+              maxItemPts: 5
+            },
+            {
+              id: '2.7.3.4',
+              code: '2.7.3.4',
+              title: 'Thành viên BTC hoạt động học thuật cấp Khoa / Viện / Đoàn-Hội khoa / CLB',
+              note: '+2đ/hoạt động (tối đa 5đ).',
+              type: 'counter',
+              points: 2,
+              maxCount: 3,
+              maxItemPts: 5
+            },
+            {
+              id: '2.7.3.5',
+              code: '2.7.3.5',
+              title: 'Thành viên chính thức BTC cuộc thi khởi nghiệp, đổi mới sáng tạo ngoài UEH',
+              note: '+2đ khi tham gia BTC cuộc thi ngoài UEH.',
+              type: 'checkbox',
+              points: 2
+            },
+            {
+              id: '2.7.4.1',
+              code: '2.7.4.1-4',
+              title: 'Thí sinh / Thành viên BTC cuộc thi học thuật, NCKH, khởi nghiệp trong UEH',
+              note: '+2.5đ/cuộc thi (tối đa 5đ).',
+              type: 'counter',
+              points: 2.5,
+              maxCount: 2
+            },
+            {
+              id: '2.7.4.5',
+              code: '2.7.4.5',
+              title: 'Thành viên chính thức BTC cuộc thi học thuật, khoa học, công nghệ ngoài UEH',
+              note: '+2đ khi tham gia BTC cuộc thi học thuật ngoài UEH.',
+              type: 'checkbox',
+              points: 2
+            },
+            {
+              id: '2.2.2',
+              code: '2.2.2',
+              title: 'Vi phạm quy định học vụ, khảo thí, bị xử lý kỷ luật thi kết thúc học phần',
+              note: 'Vi phạm học vụ (-2đ), Khiển trách thi (-3đ), Cảnh cáo thi (-5đ), Đình chỉ thi (-10đ).',
+              type: 'choice',
+              isPenalty: true,
+              options: [
+                { label: 'Vi phạm học vụ -2đ', pts: -2 },
+                { label: 'Khiển trách thi -3đ', pts: -3 },
+                { label: 'Cảnh cáo thi -5đ', pts: -5 },
+                { label: 'Đình chỉ thi -10đ', pts: -10 }
+              ]
+            },
+            {
+              id: '2.8.1',
+              code: '2.8.1',
+              title: 'Thiếu ý thức tham gia hoạt động ngoại khóa học thuật có đề nghị xử lý',
+              note: 'Trừ 3đ/lần vi phạm (tối đa -15đ).',
+              type: 'counter',
+              points: -3,
+              maxCount: 5,
+              isPenalty: true
+            },
+            {
+              id: '2.8.2',
+              code: '2.8.2',
+              title: 'Nhờ người tham gia hộ / tham gia hộ hoạt động học thuật',
+              note: 'Trừ 5đ/lần vi phạm (tối đa -15đ).',
+              type: 'counter',
+              points: -5,
+              maxCount: 3,
+              isPenalty: true
+            }
+          ]
+        },
+        {
+          id: 'm3',
+          num: 3,
+          title: 'Mặt 3 · Hoạt động CT-XH, văn hóa, nghệ thuật, Đại học Xanh',
+          max: 20,
+          items: [
+            {
+              id: '3.1',
+              code: '3.1',
+              title: 'Có trách nhiệm tham gia hoạt động CT-XH, VH-VN-TT, phòng chống tệ nạn, Đại học Xanh',
+              note: 'Điểm nền có sẵn (+5đ) theo quy định CSNH.',
+              type: 'preset',
+              points: 5
+            },
+            {
+              id: '3.2',
+              code: '3.2',
+              title: 'Thành viên đội tuyển UEH dự thi chính trị, xã hội, văn nghệ, thể thao, môi trường',
+              note: '+5đ/hoạt động cấp trên hoặc tương đương (tối đa 10đ).',
+              type: 'counter',
+              points: 5,
+              maxCount: 2
+            },
+            {
+              id: '3.3.1',
+              code: '3.3.1',
+              title: 'Thành viên CLB, đội, nhóm về phát triển bền vững, Đại học Xanh, môi trường',
+              note: 'Sinh hoạt tại CLB/Đội/Nhóm hướng đến SDGs & Green Campus UEH (+2đ).',
+              type: 'checkbox',
+              points: 2
+            },
+            {
+              id: '3.3.2',
+              code: '3.3.2.1-4',
+              title: 'Tham dự / BTC hoạt động Đại học Xanh, Living Lab, SDGs, bảo vệ môi trường tại UEH',
+              note: '+1đ/hoạt động (tối đa 5đ).',
+              type: 'counter',
+              points: 1,
+              maxCount: 5
+            },
+            {
+              id: '3.3.2.5',
+              code: '3.3.2.5',
+              title: 'Tham gia, tổ chức (BTC chính thức) hoạt động bảo vệ môi trường ngoài UEH',
+              note: '+2đ khi tham gia BTC hoạt động phát triển bền vững ngoài UEH.',
+              type: 'checkbox',
+              points: 2
+            },
+            {
+              id: '3.3.3',
+              code: '3.3.3',
+              title: 'Thí sinh / BTC cuộc thi phát triển bền vững, Đại học Xanh, trách nhiệm xã hội',
+              note: '+2.5đ/cuộc thi tại UEH (tối đa 5đ).',
+              type: 'counter',
+              points: 2.5,
+              maxCount: 2
+            },
+            {
+              id: '3.4.1',
+              code: '3.4.1',
+              title: 'Thành viên CLB, đội, nhóm về hoạt động phong trào, tình nguyện UEH',
+              note: 'Thành viên chính thức CLB/Đội/Nhóm phong trào Đoàn - Hội (+2đ).',
+              type: 'checkbox',
+              points: 2
+            },
+            {
+              id: '3.4.2',
+              code: '3.4.2.1-4',
+              title: 'Tham dự / BTC hoạt động chính trị - xã hội, văn hóa, văn nghệ, thể thao tại UEH',
+              note: '+1đ/hoạt động (tối đa 5đ).',
+              type: 'counter',
+              points: 1,
+              maxCount: 5
+            },
+            {
+              id: '3.4.2.5',
+              code: '3.4.2.5',
+              title: 'Tham gia, tổ chức (BTC chính thức) hoạt động VH-VN-TT, phòng chống tệ nạn ngoài UEH',
+              note: '+2đ khi tham gia BTC ngoài UEH.',
+              type: 'checkbox',
+              points: 2
+            },
+            {
+              id: '3.4.3',
+              code: '3.4.3',
+              title: 'Thí sinh / BTC cuộc thi chính trị tư tưởng, văn hóa, văn nghệ, thể thao UEH',
+              note: '+2.5đ/cuộc thi (tối đa 5đ).',
+              type: 'counter',
+              points: 2.5,
+              maxCount: 2
+            },
+            {
+              id: '3.5.1',
+              code: '3.5.1',
+              title: 'Tích cực tham gia hoạt động tình nguyện tại địa phương, nơi cư trú, doanh nghiệp, NGO',
+              note: 'Có xác nhận của đơn vị tổ chức ngoài UEH (+2đ).',
+              type: 'checkbox',
+              points: 2
+            },
+            {
+              id: '3.5.2',
+              code: '3.5.2',
+              title: 'Hiến máu tình nguyện, Tiếp sức mùa thi, công tác xã hội vì cộng đồng',
+              note: '+2.5đ/hoạt động (tối đa 5đ).',
+              type: 'counter',
+              points: 2.5,
+              maxCount: 2
+            },
+            {
+              id: '3.6',
+              code: '3.6',
+              title: 'Chiến sĩ tham gia chiến dịch tình nguyện sinh viên UEH',
+              note: 'Mùa hè xanh, Xuân tình nguyện cấp UEH (+5đ).',
+              type: 'checkbox',
+              points: 5
+            },
+            {
+              id: '3.7',
+              code: '3.7',
+              title: 'Sinh viên khuyết tật, mồ côi, hoàn cảnh đặc biệt khó khăn theo quy định',
+              note: 'Đối tượng ưu tiên được cộng khuyến khích theo xác nhận CSNH (+10đ).',
+              type: 'checkbox',
+              points: 10
+            },
+            {
+              id: '3.8.1',
+              code: '3.8.1',
+              title: 'Thiếu ý thức tham gia hoạt động phong trào có đề nghị xử lý từ BTC',
+              note: 'Trừ 3đ/lần vi phạm (tối đa -15đ).',
+              type: 'counter',
+              points: -3,
+              maxCount: 5,
+              isPenalty: true
+            },
+            {
+              id: '3.8.2',
+              code: '3.8.2',
+              title: 'Nhờ người tham gia hộ / tham gia hộ hoạt động phong trào',
+              note: 'Trừ 5đ/lần vi phạm (tối đa -15đ).',
+              type: 'counter',
+              points: -5,
+              maxCount: 3,
+              isPenalty: true
+            }
+          ]
+        },
+        {
+          id: 'm4',
+          num: 4,
+          title: 'Mặt 4 · Ý thức công dân trong quan hệ cộng đồng',
+          max: 15,
+          items: [
+            {
+              id: '4.1',
+              code: '4.1',
+              title: 'Sinh hoạt tại cộng đồng',
+              note: 'Điểm nền có sẵn (+10đ) theo quy định CSNH.',
+              type: 'preset',
+              points: 10
+            },
+            {
+              id: '4.2',
+              code: '4.2',
+              title: 'Có thực hiện kê khai và cập nhật thông tin nội, ngoại trú sinh viên',
+              note: 'Tick chọn khi bạn đã hoàn tất kê khai thông tin nội/ngoại trú trên cổng sinh viên (+5đ).',
+              type: 'checkbox',
+              points: 5
+            },
+            {
+              id: '4.3.1',
+              code: '4.3.1',
+              title: 'Nhận giấy khen hoạt động xã hội cấp xã/phường, đặc khu',
+              note: '+2.5đ/thành tích (tối đa 5đ).',
+              type: 'counter',
+              points: 2.5,
+              maxCount: 2
+            },
+            {
+              id: '4.3.2',
+              code: '4.3.2',
+              title: 'Nhận bằng khen hoạt động xã hội cấp tỉnh/thành phố trở lên',
+              note: '+5đ khi có bằng khen cấp Tỉnh/TP trở lên.',
+              type: 'checkbox',
+              points: 5
+            }
+          ]
+        },
+        {
+          id: 'm5',
+          num: 5,
+          title: 'Mặt 5 · Công tác cán bộ lớp, Đoàn - Hội & thành tích đặc biệt',
+          max: 20,
+          items: [
+            {
+              id: '5.1',
+              code: '5.1',
+              title: 'Tinh thần trách nhiệm, thái độ làm việc, uy tín cá nhân, năng lực tổ chức',
+              note: 'Điểm nền có sẵn (+10đ) theo quy định CSNH.',
+              type: 'preset',
+              points: 10
+            },
+            {
+              id: '5.2',
+              code: '5.2',
+              title: 'Được kết nạp vào Đảng Cộng sản Việt Nam (tính trong học kỳ kết nạp)',
+              note: 'Có quyết định kết nạp Đảng trong học kỳ đánh giá (+10đ).',
+              type: 'checkbox',
+              points: 10
+            },
+            {
+              id: '5.3.1',
+              code: '5.3.1-4',
+              title: 'Ban cán sự lớp / BCH Chi đoàn / BCH Chi hội / BCN CLB, đội, nhóm',
+              note: 'Hoàn thành nhiệm vụ quản lý lớp hoặc CLB/Đội/Nhóm có quyết định công nhận (+3đ).',
+              type: 'checkbox',
+              points: 3
+            },
+            {
+              id: '5.3.5',
+              code: '5.3.5-6',
+              title: 'BCH Đoàn khoa, viện / BCH Liên Chi hội sinh viên khoa, viện, KTX',
+              note: 'Hoàn thành nhiệm vụ cấp Khoa/Viện/KTX (+4đ).',
+              type: 'checkbox',
+              points: 4
+            },
+            {
+              id: '5.3.7',
+              code: '5.3.7-9',
+              title: 'BCH Đoàn / Hội Sinh viên UEH, trường thành viên / Cấp ủy Chi bộ SV',
+              note: 'Hoàn thành nhiệm vụ cấp UEH/Trường thành viên (+5đ).',
+              type: 'checkbox',
+              points: 5
+            },
+            {
+              id: '5.4.1',
+              code: '5.4.1',
+              title: 'Hỗ trợ và tham gia tích cực hoạt động chung của lớp được CVHT ghi nhận',
+              note: 'Dành cho SV không thuộc Ban cán sự lớp, được tập thể lớp đồng thuận (+2đ).',
+              type: 'checkbox',
+              points: 2
+            },
+            {
+              id: '5.4.2',
+              code: '5.4.2',
+              title: 'Hỗ trợ và tham gia tích cực vào hoạt động chung của khoa, viện',
+              note: 'Có ghi nhận hỗ trợ hoạt động cấp Khoa/Viện (+3đ).',
+              type: 'checkbox',
+              points: 3
+            },
+            {
+              id: '5.4.3.1',
+              code: '5.4.3.1',
+              title: 'TNV/CTV hỗ trợ sự kiện cấp UEH, trường thành viên, đơn vị (dưới 3 tháng)',
+              note: 'Tham gia hỗ trợ ngắn hạn có điều động của đơn vị (+3đ).',
+              type: 'checkbox',
+              points: 3,
+              exclusiveWith: '5.4.3.2'
+            },
+            {
+              id: '5.4.3.2',
+              code: '5.4.3.2',
+              title: 'CTV hỗ trợ đơn vị thuộc UEH từ 3 tháng trở lên (theo đề xuất đơn vị)',
+              note: 'Hỗ trợ thường xuyên từ 3 tháng trở lên (+5đ).',
+              type: 'checkbox',
+              points: 5,
+              exclusiveWith: '5.4.3.1'
+            },
+            {
+              id: '5.5.1',
+              code: '5.5.1-2',
+              title: 'Nhận giấy khen của Bí thư Đảng ủy / Giám đốc UEH (+5đ) hoặc Phân hiệu (+4đ)',
+              note: 'Chỉ tính mức khen thưởng cao nhất cho 01 nội dung đạt thành tích.',
+              type: 'choice',
+              options: [
+                { label: 'Giấy khen Phân hiệu +4đ', pts: 4 },
+                { label: 'Giấy khen Giám đốc UEH +5đ', pts: 5 }
+              ]
+            },
+            {
+              id: '5.5.3',
+              code: '5.5.3',
+              title: 'Thành tích xuất sắc / SV 5 Tốt / Giải NCKH / Bằng khen cấp tỉnh/TP trở lên',
+              note: 'SV 5 Tốt hoặc Giải NCKH cấp Tỉnh/TP (+5đ); Bằng khen cấp Tỉnh/TP trở lên (+10đ).',
+              type: 'choice',
+              options: [
+                { label: 'SV 5 Tốt / NCKH Tỉnh-TP +5đ', pts: 5 },
+                { label: 'Bằng khen Tỉnh/TP trở lên +10đ', pts: 10 }
+              ]
+            },
+            {
+              id: '5.5.4.1',
+              code: '5.5.4.1',
+              title: 'Đạt giải thưởng, danh hiệu cuộc thi cấp Khoa, Viện, Đoàn-Hội khoa, CLB',
+              note: '+2đ/giải thưởng, danh hiệu (tối đa 10đ).',
+              type: 'counter',
+              points: 2,
+              maxCount: 5
+            },
+            {
+              id: '5.5.4.2',
+              code: '5.5.4.2-3',
+              title: 'Đạt giải thưởng cuộc thi / Giải NCKH cấp UEH, Trường thành viên, Viện',
+              note: '+2.5đ/giải thưởng, danh hiệu (tối đa 10đ).',
+              type: 'counter',
+              points: 2.5,
+              maxCount: 4
+            },
+            {
+              id: '5.5.4.4',
+              code: '5.5.4.4',
+              title: 'Đạt danh hiệu Công dân Xanh UEH',
+              note: 'Được công nhận danh hiệu Công dân Xanh UEH (+5đ).',
+              type: 'checkbox',
+              points: 5
+            },
+            {
+              id: '5.5.5.1',
+              code: '5.5.5.1',
+              title: 'Đạt danh hiệu Sinh viên 5 Tốt cấp Khoa / Viện / Ký túc xá',
+              note: 'Giấy chứng nhận Sinh viên 5 Tốt cấp Khoa/Viện/KTX (+1đ).',
+              type: 'checkbox',
+              points: 1,
+              exclusiveWith: '5.5.5.2'
+            },
+            {
+              id: '5.5.5.2',
+              code: '5.5.5.2',
+              title: 'Đạt danh hiệu Sinh viên 5 Tốt cấp UEH',
+              note: 'Giấy chứng nhận Sinh viên 5 Tốt cấp UEH (+2đ).',
+              type: 'checkbox',
+              points: 2,
+              exclusiveWith: '5.5.5.1'
+            },
+            {
+              id: '5.5.6',
+              code: '5.5.6',
+              title: 'Nhận giấy khen của Bí thư Đoàn Thanh niên, Chủ tịch Hội Sinh viên UEH',
+              note: 'Ngoài giấy khen Danh hiệu Sinh viên 5 tốt (+2đ).',
+              type: 'checkbox',
+              points: 2
+            }
+          ]
+        }
+      ];
+
+      // =========================================================================
+      // 4. STATE INITIALIZATION
+      // =========================================================================
+      function createDefaultComponents() {
+        return [
+          { id: 'cmp_1', name: 'Chuyên cần', weight: '10', score: '' },
+          { id: 'cmp_2', name: 'Giữa kỳ', weight: '40', score: '' },
+          { id: 'cmp_3', name: 'Cuối kỳ', weight: '50', score: '' }
+        ];
+      }
+
+      function createInitialState() {
+        return {
+          activePage: 'gpa',       // 'gpa' | 'drl'
+          gpaScale: '4',           // '4' | '10'
+          selectedSemester: 'all', // 'all' | semesterId
+          semesters: [
+            { id: 'hk1', name: 'Học kỳ 1' },
+            { id: 'hk2', name: 'Học kỳ 2' }
+          ],
+          courses: [], // Empty by default
+          goalPlanner: {
+            targetGpa: '3.60',
+            remainingCredits: '15'
+          },
+          compTool: {
+            subjectName: 'Môn học mới',
+            components: createDefaultComponents()
+          },
+          drl: {
+            targetDrl: 85,
+            includeBase50: true,   // 1.1(15) + 2.1(10) + 3.1(5) + 4.1(10) + 5.1(10) = 50đ
+            syncGpaAuto: true,     // 2.2.1 synced from GPA
+            searchQuery: '',
+            filterMode: 'all',     // 'all' | 'earned' | 'preset'
+            showPenalties: false,
+            values: {},            // itemId -> number (4.2 defaults unchecked = 0đ)
+            proofs: {}             // itemId -> Array<{ id, title, link, imageData, createdAt }>
+          }
+        };
+      }
+
+      function createSampleState() {
+        const st = createInitialState();
+        st.courses = [
+          { id: 'c_s1', name: 'Triết học Mác - Lênin', semesterId: 'hk1', credits: 3, letter: 'A+', score10: 8.7 },
+          { id: 'c_s2', name: 'Tư duy thiết kế', semesterId: 'hk1', credits: 2, letter: 'A', score10: 8.1 },
+          { id: 'c_s3', name: 'Kinh tế vi mô', semesterId: 'hk1', credits: 3, letter: 'A+', score10: 9.1 },
+          { id: 'c_s4', name: 'Toán dành cho Kinh tế & Quản trị', semesterId: 'hk2', credits: 3, letter: 'A', score10: 8.2 },
+          { id: 'c_s5', name: 'Nguyên lý Kế toán', semesterId: 'hk2', credits: 3, letter: 'A+', score10: 8.6 },
+          { id: 'c_s6', name: 'Tiếng Anh tổng quát', semesterId: 'hk2', credits: 3, letter: 'B+', score10: 7.6 }
+        ];
+        st.drl.values = {
+          '1.2.1': 10,
+          '2.7.1': 1,
+          '2.7.3.1': 2,
+          '3.3.2': 2,
+          '3.4.1': 1,
+          '4.2': 1,
+          '5.4.1': 1
+        };
+        st.drl.proofs = {
+          '1.2.1': [
+            {
+              id: 'pr_s1',
+              title: 'Hoàn thành bài thu hoạch Tuần SHCD K52 (94/100đ)',
+              link: 'https://student.ueh.edu.vn',
+              imageData: '',
+              createdAt: '02/12/2026'
+            }
+          ],
+          '4.2': [
+            {
+              id: 'pr_s2',
+              title: 'Xác nhận hoàn tất kê khai thông tin ngoại trú trên cổng SV UEH',
+              link: 'https://student.ueh.edu.vn',
+              imageData: '',
+              createdAt: '02/12/2026'
+            }
+          ]
+        };
+        return st;
+      }
+
+      function loadState() {
+        const raw = safeStorage.get(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        try {
+          const parsed = JSON.parse(raw);
+          const fresh = createInitialState();
+          const merged = {
+            ...fresh,
+            ...parsed,
+            goalPlanner: { ...fresh.goalPlanner, ...(parsed.goalPlanner || {}) },
+            compTool: { ...fresh.compTool, ...(parsed.compTool || {}) },
+            drl: { ...fresh.drl, ...(parsed.drl || {}) }
+          };
+          if (!Array.isArray(merged.compTool.components) || merged.compTool.components.length === 0) {
+            merged.compTool.components = createDefaultComponents();
+          }
+          return merged;
+        } catch (err) {
+          return createInitialState();
+        }
+      }
+
+      let state = loadState();
+      let lastDeletedCourse = null;
+
+      function saveState() {
+        safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      // =========================================================================
+      // 5. CALCULATION ENGINES (GPA SCALE 4, SCALE 10, COMPONENT & DRL)
+      // =========================================================================
+      function calculateGPA(courseList) {
+        if (!courseList || courseList.length === 0) {
+          return {
+            gpa4: 0,
+            credits4: 0,
+            gpa10: null,
+            credits10: 0,
+            missingScore10Count: 0,
+            count: 0
+          };
+        }
+
+        let credits4 = 0;
+        let weighted4 = 0;
+        let credits10 = 0;
+        let weighted10 = 0;
+        let missingScore10Count = 0;
+
+        for (let i = 0; i < courseList.length; i++) {
+          const c = courseList[i];
+          const cr = Math.max(0, Number(c.credits) || 0);
+          const g = letterToGrade(c.letter);
+
+          credits4 += cr;
+          weighted4 += g.gpa4 * cr;
+
+          const hasS10 = c.score10 !== '' && c.score10 !== undefined && c.score10 !== null && !isNaN(Number(c.score10));
+          if (hasS10) {
+            credits10 += cr;
+            weighted10 += Number(c.score10) * cr;
+          } else {
+            missingScore10Count++;
+          }
+        }
+
+        return {
+          gpa4: credits4 > 0 ? weighted4 / credits4 : 0,
+          credits4,
+          gpa10: credits10 > 0 ? weighted10 / credits10 : null,
+          credits10,
+          missingScore10Count,
+          count: courseList.length
+        };
+      }
+
+      function getAcademicStanding(gpa4, credits) {
+        if (credits === 0) return { label: 'Chưa có dữ liệu', tone: 'neutral', drlPts: 0 };
+        if (gpa4 >= 3.6) return { label: 'Xuất sắc', tone: 'good', drlPts: 5 };
+        if (gpa4 >= 3.2) return { label: 'Giỏi', tone: 'good', drlPts: 4 };
+        if (gpa4 >= 2.5) return { label: 'Khá', tone: 'good', drlPts: 3 };
+        if (gpa4 >= 2.0) return { label: 'Trung bình', tone: 'warn', drlPts: 2 };
+        if (gpa4 >= 1.0) return { label: 'Kém', tone: 'warn', drlPts: 1 };
+        return { label: 'Yếu', tone: 'danger', drlPts: 0 };
+      }
+
+      // Compute points for a single DRL criterion
+      function computeItemPoints(item, gpaStats, standing) {
+        if (item.type === 'preset') {
+          return state.drl.includeBase50 ? item.points : 0;
+        }
+        if (item.type === 'gpa_sync') {
+          if (state.drl.syncGpaAuto) {
+            return standing.drlPts;
+          }
+          return Number(state.drl.values[item.id] || 0);
+        }
+        const rawVal = Number(state.drl.values[item.id] || 0);
+        if (item.type === 'checkbox') {
+          return rawVal > 0 ? item.points : 0;
+        }
+        if (item.type === 'range') {
+          return rawVal > 0 ? Math.max(item.minVal, Math.min(item.maxVal, rawVal)) : 0;
+        }
+        if (item.type === 'choice') {
+          return rawVal;
+        }
+        if (item.type === 'counter') {
+          const product = rawVal * item.points;
+          if (item.isPenalty) {
+            const minCap = item.points * (item.maxCount || 1);
+            return Math.max(minCap, product);
+          }
+          const maxCap = item.maxItemPts !== undefined
+            ? item.maxItemPts
+            : item.points * (item.maxCount || 1);
+          return Math.min(maxCap, product);
+        }
+        return 0;
+      }
+
+      function calculateDRL() {
+        const gpaStats = calculateGPA(state.courses);
+        const standing = getAcademicStanding(gpaStats.gpa4, gpaStats.credits4);
+
+        let totalScore = 0;
+        const sections = [];
+
+        for (let s = 0; s < DRL_SECTIONS.length; s++) {
+          const sec = DRL_SECTIONS[s];
+          let rawSum = 0;
+          for (let i = 0; i < sec.items.length; i++) {
+            rawSum += computeItemPoints(sec.items[i], gpaStats, standing);
+          }
+          const capped = Math.max(0, Math.min(sec.max, Math.round(rawSum * 100) / 100));
+          totalScore += capped;
+          sections.push({
+            id: sec.id,
+            num: sec.num,
+            title: sec.title,
+            max: sec.max,
+            raw: Math.round(rawSum * 100) / 100,
+            capped
+          });
+        }
+
+        totalScore = Math.round(totalScore * 100) / 100;
+
+        let rank = 'Yếu';
+        let tone = 'danger';
+        if (totalScore >= 90) {
+          rank = 'Xuất sắc';
+          tone = 'good';
+        } else if (totalScore >= 80) {
+          rank = 'Tốt';
+          tone = 'good';
+        } else if (totalScore >= 70) {
+          rank = 'Khá';
+          tone = 'good';
+        } else if (totalScore >= 50) {
+          rank = 'Trung bình';
+          tone = 'warn';
+        }
+
+        return {
+          totalScore,
+          rank,
+          tone,
+          sections,
+          gpaStats,
+          standing
+        };
+      }
+
+      // Evaluate Component Score Tool (3 states: empty, partial, full)
+      function evaluateComponentTool() {
+        const comps = state.compTool.components || [];
+        let totalWeight = 0;
+        let enteredWeight = 0;
+        let earnedWeightedScore = 0;
+        let hasAnyScore = false;
+        let allHaveScores = comps.length > 0;
+        let invalidScore = false;
+
+        for (let i = 0; i < comps.length; i++) {
+          const c = comps[i];
+          const w = parseFlexNumber(c.weight);
+          const validW = isNaN(w) ? 0 : Math.max(0, w);
+          totalWeight += validW;
+
+          const s = parseFlexNumber(c.score);
+          if (!isNaN(s)) {
+            if (s < 0 || s > 10) invalidScore = true;
+            hasAnyScore = true;
+            enteredWeight += validW;
+            earnedWeightedScore += (s * validW) / 100;
+          } else {
+            allHaveScores = false;
+          }
+        }
+
+        totalWeight = Math.round(totalWeight * 100) / 100;
+        enteredWeight = Math.round(enteredWeight * 100) / 100;
+        earnedWeightedScore = Math.round(earnedWeightedScore * 1000) / 1000;
+        const remainingWeight = Math.round((totalWeight - enteredWeight) * 100) / 100;
+
+        if (invalidScore) return { mode: 'invalid', totalWeight };
+        if (totalWeight !== 100) return { mode: 'weight_mismatch', totalWeight };
+        if (!hasAnyScore) return { mode: 'empty', totalWeight };
+
+        if (allHaveScores) {
+          const final10 = Math.round(earnedWeightedScore * 100) / 100;
+          const gradeObj = score10ToGrade(final10);
+          return { mode: 'full', totalWeight, final10, gradeObj };
+        }
+
+        const maxPossibleForEntered = Math.round((enteredWeight / 10) * 100) / 100;
+        const targets = TARGET_MILESTONES.map(t => {
+          const req = remainingWeight > 0
+            ? (t.min10 - earnedWeightedScore) / (remainingWeight / 100)
+            : 999;
+          const roundedReq = Math.round(req * 100) / 100;
+          return {
+            letter: t.letter,
+            min10: t.min10,
+            required: roundedReq,
+            achieved: roundedReq <= 0,
+            possible: roundedReq <= 10
+          };
+        });
+
+        return {
+          mode: 'partial',
+          totalWeight,
+          enteredWeight,
+          remainingWeight,
+          earnedWeightedScore: Math.round(earnedWeightedScore * 100) / 100,
+          maxPossibleForEntered,
+          targets
+        };
+      }
+
+      // =========================================================================
+      // 6. ESCAPE & TOAST WITH UNDO
+      // =========================================================================
+      function esc(str) {
+        return String(str === undefined || str === null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimer = null;
+      function showToast(text, enableUndo) {
+        const toastEl = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-msg');
+        const undoBtn = document.getElementById('toast-undo');
+        if (!toastEl || !msgEl) return;
+        msgEl.textContent = text;
+        if (undoBtn) {
+          undoBtn.style.display = enableUndo ? 'inline-block' : 'none';
+        }
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, enableUndo ? 4000 : 2200);
+      }
+
+      // =========================================================================
+      // 7. MAIN RENDER CONTROLLER
+      // =========================================================================
+      function renderApp() {
+        const allStats = calculateGPA(state.courses);
+        const drlSummary = calculateDRL();
+
+        const isGpa = state.activePage === 'gpa';
+        const tabGpa = document.getElementById('tab-gpa');
+        const tabDrl = document.getElementById('tab-drl');
+        if (tabGpa) tabGpa.classList.toggle('active', isGpa);
+        if (tabDrl) tabDrl.classList.toggle('active', !isGpa);
+
+        const pillGpa = document.getElementById('pill-gpa');
+        const pillDrl = document.getElementById('pill-drl');
+        if (pillGpa) pillGpa.textContent = allStats.gpa4.toFixed(2);
+        if (pillDrl) pillDrl.textContent = `${drlSummary.totalScore}đ`;
+
+        if (isGpa) {
+          renderGPAPage(allStats);
+        } else {
+          renderDRLPage(drlSummary);
+        }
+      }
+
+      // =========================================================================
+      // 8. PAGE 1: TÍNH GPA
+      // =========================================================================
+      function renderGPAPage(allStats) {
+        const main = document.getElementById('main-content');
+        const isScale4 = state.gpaScale === '4';
+        const filteredCourses = state.selectedSemester === 'all'
+          ? state.courses
+          : state.courses.filter(c => c.semesterId === state.selectedSemester);
+
+        const viewStats = calculateGPA(filteredCourses);
+        const standing = getAcademicStanding(allStats.gpa4, allStats.credits4);
+
+        let heroScoreText = '0.00';
+        let heroMaxText = '/ 4.00';
+        let missingNoticeHtml = '';
+
+        if (isScale4) {
+          heroScoreText = viewStats.gpa4.toFixed(2);
+          heroMaxText = '/ 4.00';
+        } else {
+          heroMaxText = '/ 10.0';
+          heroScoreText = viewStats.gpa10 === null ? '—' : viewStats.gpa10.toFixed(2);
+          if (viewStats.missingScore10Count > 0) {
+            missingNoticeHtml = `
+              <div class="hero-notice">
+                ${viewStats.missingScore10Count} môn chưa nhập điểm hệ 10 nên chưa tính vào trung bình hệ 10.
+              </div>
+            `;
+          }
+        }
+
+        const evalComp = evaluateComponentTool();
+
+        main.innerHTML = `
+          <!-- 1. Overview Card -->
+          <section class="hero-card">
+            <div class="hero-top">
+              <div>
+                <span class="hero-tag">${state.selectedSemester === 'all' ? 'GPA Tích lũy UEH' : 'GPA Học kỳ đang chọn'}</span>
+                <div class="hero-score-row">
+                  <span class="hero-score">${heroScoreText}</span>
+                  <span class="hero-max">${heroMaxText}</span>
+                </div>
+                <div class="hero-meta">
+              <span><strong>${viewStats.credits4} tín chỉ</strong></span>
+              <span>•</span>
+              <span><strong>${viewStats.count}</strong> môn học</span>
+              <span class="standing-badge ${standing.tone === 'warn' ? 'warn' : standing.tone === 'danger' ? 'danger' : ''}">
+                Xếp loại: ${standing.label}
+              </span>
+            </div>
+
+            <!-- Editable Target GPA Progress Bar -->
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(17,19,18,0.1);">
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;color:var(--white-muted);margin-bottom:5px;gap:8px;">
+                <span>Tiến độ GPA mục tiêu: <strong style="color:var(--green-deep);">${allStats.gpa4.toFixed(2)} / ${(parseFlexNumber(state.goalPlanner.targetGpa) || 3.6).toFixed(2)}</strong></span>
+                <label style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid rgba(17,19,18,0.15);padding:2px 7px;border-radius:8px;color:var(--white-text);">
+                  <span>Mục tiêu:</span>
+                  <input type="text" inputmode="decimal" value="${esc(state.goalPlanner.targetGpa)}" style="width:38px;border:none;outline:none;background:transparent;font-weight:800;color:var(--green-deep);text-align:right;" data-action="goal-target-input" />
+                </label>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${Math.min(100, Math.round((allStats.gpa4 / Math.max(0.1, parseFlexNumber(state.goalPlanner.targetGpa) || 3.6)) * 100))}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="scale-switch" role="group" aria-label="Chọn thang điểm">
+                <button type="button" class="scale-btn ${isScale4 ? 'active' : ''}" data-action="set-scale" data-scale="4">Hệ 4 (UEH)</button>
+                <button type="button" class="scale-btn ${!isScale4 ? 'active' : ''}" data-action="set-scale" data-scale="10">Hệ 10</button>
+              </div>
+            </div>
+
+            ${missingNoticeHtml}
+
+            <div class="sync-banner">
+              <span>
+                Đồng bộ sang Điểm rèn luyện (Tiêu chí 2.2.1):
+                <strong style="color:var(--green-deep);">+${standing.drlPts} / 5 điểm</strong>
+              </span>
+              <button type="button" style="font-size:11px;font-weight:800;color:var(--green-deep);text-decoration:underline;" data-action="switch-page" data-page="drl">
+                Xem bảng ĐRL ›
+              </button>
+            </div>
+          </section>
+
+          <!-- 2. Semester GPA Bar Chart -->
+          <section class="dark-card">
+            <div class="card-header" style="margin-bottom:4px;">
+              <div>
+                <h2 class="card-title">Biểu đồ GPA theo từng học kỳ</h2>
+                <p class="card-subtitle">So sánh điểm trung bình các học kỳ của bạn</p>
+              </div>
+            </div>
+            ${renderSemesterBarChartHtml()}
+          </section>
+
+          <!-- 3. User Course List -->
+          <section class="dark-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Danh sách môn học</h2>
+                <p class="card-subtitle">Chạm vào môn bất kỳ để chỉnh sửa điểm hoặc tín chỉ</p>
+              </div>
+              <button type="button" class="btn-primary" data-action="open-course-modal">
+                + Thêm môn học
+              </button>
+            </div>
+
+            <div class="pill-row" style="margin-bottom:12px;">
+              <button type="button" class="filter-pill ${state.selectedSemester === 'all' ? 'active' : ''}" data-action="select-semester" data-sem="all">
+                Tất cả (${state.courses.length})
+              </button>
+              ${state.semesters.map(sem => {
+                const cnt = state.courses.filter(c => c.semesterId === sem.id).length;
+                return `
+                  <button type="button" class="filter-pill ${state.selectedSemester === sem.id ? 'active' : ''}" data-action="select-semester" data-sem="${esc(sem.id)}">
+                    ${esc(sem.name)}${cnt > 0 ? ` (${cnt})` : ''}
+                  </button>
+                `;
+              }).join('')}
+              <button type="button" class="filter-pill" style="border-style:dashed;color:var(--green);" data-action="open-add-sem">+ Thêm học kỳ</button>
+            </div>
+
+            ${filteredCourses.length === 0 ? `
+              <div style="text-align:center;padding:24px 14px;background:var(--bg-surface);border:1px dashed var(--border-strong);border-radius:16px;">
+                <div style="font-size:14px;font-weight:800;color:var(--text-main);">Chưa có môn học nào</div>
+                <p style="font-size:12px;color:var(--text-muted);margin:5px auto 14px;max-width:360px;">
+                  Bấm nút <strong>+ Thêm môn học</strong> để tự nhập tên môn, tín chỉ và điểm hệ 10 hoặc điểm chữ UEH.
+                </p>
+                <button type="button" class="btn-primary" data-action="open-course-modal">
+                  + Thêm môn học
+                </button>
+              </div>
+            ` : `
+              <div class="course-list">
+                ${filteredCourses.map(course => {
+                  const semObj = state.semesters.find(s => s.id === course.semesterId);
+                  const gradeObj = letterToGrade(course.letter);
+                  const hasS10 = course.score10 !== '' && course.score10 !== undefined && course.score10 !== null && !isNaN(Number(course.score10));
+                  const chipClass = course.letter === 'F' ? 'fail' : (course.letter.startsWith('A') ? '' : 'mid');
+                  const rightVal = isScale4
+                    ? course.letter
+                    : (hasS10 ? Number(course.score10).toFixed(1) : '—');
+                  const metaLine = `${course.credits} tín chỉ • Hệ 4: ${gradeObj.gpa4.toFixed(1)}${hasS10 ? ` • Hệ 10: ${Number(course.score10).toFixed(1)}` : ''}`;
+
+                  return `
+                    <div class="course-row">
+                      <div class="course-info" data-action="edit-course" data-id="${esc(course.id)}">
+                        <div class="course-name">${esc(course.name)}</div>
+                        <div class="course-sub">
+                          <span style="background:var(--bg-card);border:1px solid var(--border);padding:1px 6px;border-radius:6px;font-size:10px;">
+                            ${esc(semObj ? semObj.name : 'Học kỳ')}
+                          </span>
+                          <span>${metaLine}</span>
+                        </div>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                        <button type="button" class="grade-chip ${chipClass}" data-action="edit-course" data-id="${esc(course.id)}">
+                          ${rightVal}
+                        </button>
+                        <button type="button" class="icon-btn del" data-action="delete-course" data-id="${esc(course.id)}" title="Xóa môn học">
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- 4. Two Interactive Calculators -->
+          <div class="tools-grid">
+            <!-- Tool 1: Dự đoán GPA mục tiêu -->
+            <section class="dark-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Dự đoán GPA mục tiêu</h2>
+                  <p class="card-subtitle">Tính điểm trung bình cần đạt ở số tín chỉ còn lại</p>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">GPA mục tiêu (Hệ 4)</label>
+                <input type="text" inputmode="decimal" class="input-box" placeholder="VD: 3.60" value="${esc(state.goalPlanner.targetGpa)}" data-action="goal-target-input" />
+                <div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;">
+                  ${[
+                    { label: 'Khá 2.50', val: '2.50' },
+                    { label: 'Giỏi 3.20', val: '3.20' },
+                    { label: 'Xuất sắc 3.60', val: '3.60' }
+                  ].map(p => `
+                    <button type="button" class="filter-pill ${String(state.goalPlanner.targetGpa) === p.val ? 'active' : ''}" data-action="goal-preset-pick" data-val="${p.val}">
+                      ${p.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Số tín chỉ còn lại</label>
+                <input type="number" min="1" max="200" class="input-box" placeholder="VD: 15" value="${esc(state.goalPlanner.remainingCredits)}" data-action="goal-remcr-input" />
+              </div>
+
+              <div id="goal-planner-result">
+                ${renderGoalPlannerResultHtml(allStats)}
+              </div>
+            </section>
+
+            <!-- Tool 2: Tính điểm thành phần môn -->
+            <section class="dark-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Tính điểm thành phần môn</h2>
+                  <p class="card-subtitle">Tính điểm tích lũy &amp; điểm thi cuối kỳ cần đạt</p>
+                </div>
+                <span id="comp-weight-badge" class="weight-badge ${evalComp.totalWeight === 100 ? '' : 'warn'}">
+                  Tổng ${evalComp.totalWeight}%
+                </span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Tên môn học</label>
+                <input type="text" class="input-box" placeholder="VD: Tư duy thiết kế" value="${esc(state.compTool.subjectName)}" data-action="comp-subject-name" />
+              </div>
+
+              <div class="comp-table-head">
+                <span>Cột điểm</span>
+                <span style="text-align:center;">Tỉ lệ (%)</span>
+                <span style="text-align:center;">Điểm</span>
+                <span></span>
+              </div>
+
+              <div id="comp-rows-container">
+                ${state.compTool.components.map(cmp => `
+                  <div class="comp-item-row" data-cmp-id="${esc(cmp.id)}">
+                    <input type="text" class="comp-input" placeholder="Tên cột" value="${esc(cmp.name)}" data-action="comp-field-input" data-cmp-id="${esc(cmp.id)}" data-field="name" />
+                    <input type="text" inputmode="decimal" class="comp-input num" placeholder="%" value="${esc(cmp.weight)}" data-action="comp-field-input" data-cmp-id="${esc(cmp.id)}" data-field="weight" />
+                    <input type="text" inputmode="decimal" class="comp-input num" placeholder="0–10" value="${esc(cmp.score)}" data-action="comp-field-input" data-cmp-id="${esc(cmp.id)}" data-field="score" />
+                    <button type="button" class="icon-btn del" data-action="delete-comp-row" data-cmp-id="${esc(cmp.id)}" title="Xóa cột">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;">
+                <button type="button" class="btn-secondary" style="padding:7px 10px;font-size:11px;color:var(--green);" data-action="add-comp-row">
+                  + Thêm thành phần
+                </button>
+                <button type="button" class="btn-secondary" style="padding:7px 10px;font-size:11px;" data-action="reset-comp-rows">
+                  Mặc định 10-40-50
+                </button>
+              </div>
+
+              <div id="comp-calc-result">
+                ${renderCompResultHtml(evalComp)}
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      function renderSemesterBarChartHtml() {
+        const bars = state.semesters.map(sem => {
+          const list = state.courses.filter(c => c.semesterId === sem.id);
+          const st = calculateGPA(list);
+          const is4 = state.gpaScale === '4';
+          const val = is4 ? st.gpa4 : (st.gpa10 !== null ? st.gpa10 : 0);
+          const hasData = list.length > 0 && (is4 || st.gpa10 !== null);
+          const maxScale = is4 ? 4.0 : 10.0;
+          const pct = hasData ? Math.max(8, Math.min(100, Math.round((val / maxScale) * 100))) : 0;
+          return {
+            name: sem.name,
+            hasData,
+            displayVal: hasData ? val.toFixed(2) : '—',
+            pct
+          };
+        });
+
+        const anyData = bars.some(b => b.hasData);
+        if (!anyData) {
+          return `
+            <div style="text-align:center;padding:18px 10px;color:var(--text-muted);font-size:12px;">
+              Biểu đồ cột GPA từng học kỳ sẽ tự động hiển thị sau khi bạn thêm môn học.
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bar-chart-grid">
+            ${bars.map(b => `
+              <div class="bar-col">
+                <span class="bar-val" style="${b.hasData ? '' : 'color:var(--text-muted);'}">${b.displayVal}</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="height:${b.pct}%;"></div>
+                </div>
+                <span class="bar-lbl">${esc(b.name)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderGoalPlannerResultHtml(allStats) {
+        const targetGpa = parseFlexNumber(state.goalPlanner.targetGpa);
+        const remCr = parseFlexNumber(state.goalPlanner.remainingCredits);
+
+        if (isNaN(targetGpa) || targetGpa <= 0 || targetGpa > 4.0 || isNaN(remCr) || remCr <= 0) {
+          return `
+            <div class="calc-panel" style="color:var(--text-muted);text-align:center;">
+              Nhập GPA mục tiêu (0.01 – 4.00) và số tín chỉ còn lại (&gt;0) để xem kết quả.
+            </div>
+          `;
+        }
+
+        const totalCrAfter = allStats.credits4 + remCr;
+        const reqAvg = (targetGpa * totalCrAfter - allStats.gpa4 * allStats.credits4) / remCr;
+        const roundedReq = Math.round(reqAvg * 100) / 100;
+
+        if (roundedReq <= 0) {
+          return `
+            <div class="calc-panel success">
+              <div style="font-weight:800;color:var(--green);">Khả thi • Đã đạt mục tiêu ✓</div>
+              <div style="margin-top:4px;color:var(--text-main);">
+                GPA hiện tại của bạn đã đủ để giữ mức <strong>${targetGpa.toFixed(2)}</strong>.
+              </div>
+            </div>
+          `;
+        }
+
+        if (roundedReq > 4.0) {
+          return `
+            <div class="calc-panel warn">
+              <div style="font-weight:800;color:#fbbf24;">Chưa khả thi với ${remCr} tín chỉ còn lại</div>
+              <div style="margin-top:4px;color:var(--text-main);">
+                Bạn cần trung bình <strong>${roundedReq.toFixed(2)} / 4.00</strong> (vượt trần 4.00). Hãy tăng thêm số tín chỉ còn lại hoặc hạ mức GPA mục tiêu.
+              </div>
+            </div>
+          `;
+        }
+
+        const difficulty = roundedReq >= 3.6 ? 'Thử thách cao (cần đạt nhiều điểm A/A+)' : (roundedReq >= 3.2 ? 'Khả thi (cần duy trì mức Giỏi)' : 'Rất khả thi');
+        const estScale10 = Math.min(10, Math.round((3.0 + (roundedReq / 4.0) * 5.8) * 100) / 100);
+        const suggestedACredits = roundedReq > 3.5
+          ? Math.min(remCr, Math.ceil(((roundedReq - 3.5) / 0.5) * remCr))
+          : 0;
+
+        return `
+          <div class="calc-panel success">
+            <div style="font-weight:800;color:var(--green);">Mức độ: ${difficulty}</div>
+            <div style="margin-top:5px;color:var(--text-main);">
+              Bạn cần đạt trung bình tối thiểu
+              <strong style="font-size:17px;color:var(--green);margin:0 3px;">${roundedReq.toFixed(2)}</strong> / 4.00
+              (tương đương ~<strong>${estScale10.toFixed(1)}</strong> hệ 10) trong <strong>${remCr} tín chỉ</strong> tới.
+            </div>
+            ${suggestedACredits > 0 ? `
+              <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);font-size:11px;color:var(--text-muted);">
+                Gợi ý: Cần tối thiểu <strong style="color:var(--green);">${suggestedACredits}/${remCr} tín chỉ</strong> đạt mức <strong style="color:var(--text-main);">A+ (4.0)</strong>, phần còn lại đạt từ <strong style="color:var(--text-main);">B+ (3.5)</strong> trở lên.
+              </div>
+            ` : `
+              <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);font-size:11px;color:var(--text-muted);">
+                Gợi ý: Duy trì các môn đạt từ <strong style="color:var(--green);">${roundedReq >= 3.0 ? 'B / B+ (3.0–3.5)' : 'C+ / B (2.5–3.0)'}</strong> trở lên là hoàn thành mục tiêu.
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function renderCompResultHtml(res) {
+        if (res.mode === 'invalid') {
+          return `
+            <div class="calc-panel warn" style="text-align:center;">
+              <strong style="color:#fbbf24;">Điểm số phải nằm trong khoảng 0 – 10.</strong>
+            </div>
+          `;
+        }
+        if (res.mode === 'weight_mismatch') {
+          return `
+            <div class="calc-panel warn" style="text-align:center;">
+              Tổng tỉ lệ đang là <strong style="color:#fbbf24;">${res.totalWeight}%</strong>. Hãy điều chỉnh các cột để tổng bằng <strong>100%</strong>.
+            </div>
+          `;
+        }
+        if (res.mode === 'empty') {
+          return `
+            <div class="calc-panel" style="text-align:center;color:var(--text-muted);">
+              Chưa nhập điểm nào. Hãy nhập điểm các cột đã có để tính điểm tích lũy và điểm cần đạt.
+            </div>
+          `;
+        }
+        if (res.mode === 'full') {
+          return `
+            <div class="calc-panel success">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:11px;color:var(--text-muted);font-weight:700;">Điểm tổng kết môn (đủ 100%)</div>
+                  <div style="display:flex;align-items:baseline;gap:6px;margin-top:2px;">
+                    <span style="font-size:24px;font-weight:800;color:var(--green);">${res.final10.toFixed(2)}</span>
+                    <span style="font-size:12px;color:var(--text-muted);">/ 10</span>
+                    <span style="padding:2px 8px;border-radius:7px;background:var(--green-tint);color:var(--green);font-weight:800;font-size:11px;">
+                      ${res.gradeObj.letter} (${res.gradeObj.gpa4.toFixed(1)})
+                    </span>
+                  </div>
+                </div>
+                <button type="button" class="btn-primary" style="padding:9px 12px;font-size:12px;" data-action="save-comp-to-gpa">
+                  Lưu vào bảng GPA
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // Partial state
+        return `
+          <div class="calc-panel success">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:7px;border-bottom:1px solid var(--border);">
+              <span>Điểm tích lũy (${res.enteredWeight}%):</span>
+              <strong style="color:var(--green);">${res.earnedWeightedScore.toFixed(2)} / ${res.maxPossibleForEntered.toFixed(2)}đ</strong>
+            </div>
+            <div style="margin-top:7px;font-size:11px;color:var(--text-muted);font-weight:700;">
+              Điểm cần đạt ở <strong style="color:var(--text-main)">${res.remainingWeight}% còn lại</strong>:
+            </div>
+            <div class="target-grade-grid">
+              ${res.targets.map(t => `
+                <div class="target-grade-cell ${t.achieved ? 'ok' : (t.possible ? '' : 'impossible')}">
+                  <div style="font-size:11px;font-weight:800;color:var(--text-main);">Mức ${t.letter} (≥${t.min10.toFixed(1)})</div>
+                  <div style="font-size:11px;font-weight:800;margin-top:2px;color:${t.achieved ? 'var(--green)' : (t.possible ? 'var(--green)' : '#fca5a5')};">
+                    ${t.achieved ? 'Đã đạt ✓' : (t.possible ? `Cần ${t.required.toFixed(2)}đ` : 'Không thể đạt (>10)')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 9. PAGE 2: ĐIỂM RÈN LUYỆN (QĐ 3150/QĐ-ĐHKT-CSNH ngày 07/07/2026)
+      // =========================================================================
+      function renderDRLPage(summary) {
+        const main = document.getElementById('main-content');
+        const targetDrl = Math.max(50, Math.min(100, Number(state.drl.targetDrl) || 85));
+        const query = (state.drl.searchQuery || '').trim().toLowerCase();
+        const filterMode = state.drl.filterMode || 'all';
+
+        let totalProofCount = 0;
+        let activeExtraCount = 0;
+        for (let s = 0; s < DRL_SECTIONS.length; s++) {
+          const sec = DRL_SECTIONS[s];
+          for (let i = 0; i < sec.items.length; i++) {
+            const it = sec.items[i];
+            const pts = computeItemPoints(it, summary.gpaStats, summary.standing);
+            if (pts > 0 && it.type !== 'preset') activeExtraCount++;
+            const prList = state.drl.proofs[it.id] || [];
+            totalProofCount += prList.length;
+          }
+        }
+
+        const progressPct = Math.min(100, Math.round((summary.totalScore / targetDrl) * 100));
+
+        main.innerHTML = `
+          <!-- 1. DRL Summary Card -->
+          <section class="hero-card">
+            <div class="hero-top">
+              <div>
+                <span class="hero-tag">Điểm rèn luyện • QĐ 3150/QĐ-ĐHKT-CSNH (ĐT 1 ĐHCQ)</span>
+                <div class="hero-score-row">
+                  <span class="hero-score">${summary.totalScore}</span>
+                  <span class="hero-max">/ 100 điểm</span>
+                </div>
+                <div class="hero-meta">
+                  <span class="standing-badge ${summary.tone === 'warn' ? 'warn' : summary.tone === 'danger' ? 'danger' : ''}">
+                    Loại ${summary.rank}
+                  </span>
+                  <span>•</span>
+                  <span><strong>${activeExtraCount}</strong> tiêu chí đã tích</span>
+                  <span>•</span>
+                  <span><strong>${totalProofCount}</strong> minh chứng</span>
+                </div>
+              </div>
+
+              <button type="button" class="btn-secondary" style="background:#111312;color:#f3f5f4;border-color:#111312;font-size:11px;padding:8px 11px;" data-action="open-all-proofs-modal">
+                Kho minh chứng (${totalProofCount})
+              </button>
+            </div>
+
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(17,19,18,0.1);">
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;color:var(--white-muted);margin-bottom:6px;gap:8px;">
+                <span>Tiến độ mục tiêu (&gt;${targetDrl}đ): <strong style="color:var(--green-deep)">${summary.totalScore >= targetDrl ? 'Đã đạt mục tiêu ✓' : `Còn thiếu ${(targetDrl - summary.totalScore).toFixed(2)}đ`}</strong></span>
+                <label style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid rgba(17,19,18,0.15);padding:2px 7px;border-radius:8px;color:var(--white-text);">
+                  <span>Mục tiêu:</span>
+                  <input type="number" min="50" max="100" value="${targetDrl}" style="width:36px;border:none;outline:none;background:transparent;font-weight:800;color:var(--green-deep);text-align:right;" data-action="change-target-drl" />
+                </label>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${progressPct}%"></div>
+              </div>
+
+              <div class="facet-pills">
+                ${summary.sections.map(sec => `
+                  <div class="facet-mini">
+                    <div class="facet-mini-name">Mặt ${sec.num}</div>
+                    <div class="facet-mini-val">${sec.capped}/${sec.max}</div>
+                    ${sec.raw > sec.max ? `<div class="facet-mini-cap">Trần ${sec.max}đ</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Base 50 Points & GPA Sync Toggles -->
+          <div class="toggle-card-row">
+            <button type="button" class="switch-tile ${state.drl.includeBase50 ? 'on' : ''}" data-action="toggle-base50">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:var(--text-main);">Tự động cộng 50 điểm nền có sẵn</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Chỉ gồm 5 mục: 1.1 (15đ), 2.1 (10đ), 3.1 (5đ), 4.1 (10đ), 5.1 (10đ)</div>
+              </div>
+              <span class="switch-pill"></span>
+            </button>
+
+            <button type="button" class="switch-tile ${state.drl.syncGpaAuto ? 'on' : ''}" data-action="toggle-sync-gpa">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:var(--text-main);">Đồng bộ điểm học tập từ GPA (Mục 2.2.1)</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">GPA ${summary.gpaStats.gpa4.toFixed(2)} (${summary.standing.label}) → tự cộng +${summary.standing.drlPts}đ</div>
+              </div>
+              <span class="switch-pill"></span>
+            </button>
+          </div>
+
+          <!-- 3. Search & Filter Bar (Tất cả / Đã chọn / Điểm nền) -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="search-bar-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" class="search-input" placeholder="Tìm nhanh tiêu chí: nội ngoại trú, hiến máu, CLB, công dân xanh..." value="${esc(state.drl.searchQuery)}" data-action="drl-search" id="drl-search-input" />
+              ${query ? `<button type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);padding:4px;" data-action="clear-drl-search">✕</button>` : ''}
+            </div>
+
+            <div class="pill-row">
+              <button type="button" class="filter-pill ${filterMode === 'all' ? 'active' : ''}" data-action="drl-filter" data-mode="all">Tất cả</button>
+              <button type="button" class="filter-pill ${filterMode === 'earned' ? 'active' : ''}" data-action="drl-filter" data-mode="earned">Đã chọn</button>
+              <button type="button" class="filter-pill ${filterMode === 'proof' ? 'active' : ''}" data-action="drl-filter" data-mode="proof">Có minh chứng</button>
+              <button type="button" class="filter-pill ${filterMode === 'preset' ? 'active' : ''}" data-action="drl-filter" data-mode="preset">Điểm nền (50đ)</button>
+              <button type="button" class="filter-pill ${state.drl.showPenalties ? 'active' : ''}" data-action="toggle-penalties">
+                ${state.drl.showPenalties ? 'Ẩn mục trừ điểm' : 'Hiện mục trừ điểm'}
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. All 5 Facets -->
+          ${DRL_SECTIONS.map((sec, sIdx) => {
+            const secStat = summary.sections[sIdx];
+            const visibleItems = sec.items.filter(item => {
+              if (item.isPenalty && !state.drl.showPenalties && filterMode === 'all' && !query) {
+                return false;
+              }
+              const pts = computeItemPoints(item, summary.gpaStats, summary.standing);
+
+              if (filterMode === 'earned') {
+                if (item.type === 'preset' || pts <= 0) return false;
+              }
+              if (filterMode === 'proof') {
+                const pList = state.drl.proofs[item.id] || [];
+                if (pList.length === 0) return false;
+              }
+              if (filterMode === 'preset') {
+                if (item.type !== 'preset') return false;
+              }
+
+              if (query) {
+                const hay = (item.code + ' ' + item.title + ' ' + item.note).toLowerCase();
+                if (!hay.includes(query)) return false;
+              }
+              return true;
+            });
+
+            if (visibleItems.length === 0) return '';
+
+            return `
+              <section class="dark-card">
+                <div class="drl-section-head">
+                  <div>
+                    <h2 class="card-title">${esc(sec.title)}</h2>
+                    ${secStat.raw > sec.max ? `
+                      <p class="card-subtitle" style="color:var(--green)">Tổng đạt ${secStat.raw}đ → tự động giới hạn trần tối đa ${sec.max}đ</p>
+                    ` : `
+                      <p class="card-subtitle">Khung điểm từ 0 đến ${sec.max} điểm</p>
+                    `}
+                  </div>
+                  <span class="drl-sec-badge">${secStat.capped} / ${sec.max}đ</span>
+                </div>
+
+                <div class="crit-list">
+                  ${visibleItems.map(item => renderCriterionCard(item, summary)).join('')}
+                </div>
+              </section>
+            `;
+          }).join('')}
+        `;
+      }
+
+      function renderCriterionCard(item, summary) {
+        const pts = computeItemPoints(item, summary.gpaStats, summary.standing);
+        const rawVal = Number(state.drl.values[item.id] || 0);
+        const proofs = state.drl.proofs[item.id] || [];
+        const isActive = (item.type === 'preset' || item.type === 'gpa_sync')
+          ? pts > 0
+          : rawVal !== 0;
+
+        let controlHtml = '';
+        let extraRowHtml = '';
+
+        if (item.type === 'preset') {
+          controlHtml = `<span class="crit-pts ${pts > 0 ? 'earned' : ''}">${pts > 0 ? `+${pts}đ` : '0đ'}</span>`;
+        } else if (item.type === 'gpa_sync') {
+          controlHtml = `<span class="crit-pts ${pts > 0 ? 'earned' : ''}">+${pts}đ</span>`;
+          if (!state.drl.syncGpaAuto) {
+            extraRowHtml = `
+              <div class="inline-select-row" style="margin-top:8px;">
+                <span style="font-size:11px;color:var(--text-muted);font-weight:600;">Chọn tay mức học tập:</span>
+                ${[0, 1, 2, 3, 4, 5].map(v => `
+                  <button type="button" class="mini-choice ${rawVal === v ? 'active' : ''}" data-action="drl-manual-gpa" data-val="${v}">
+                    +${v}đ
+                  </button>
+                `).join('')}
+              </div>
+            `;
+          }
+        } else if (item.type === 'checkbox') {
+          controlHtml = `
+            <span class="crit-pts ${item.isPenalty ? (pts < 0 ? 'penalty' : '') : (pts > 0 ? 'earned' : '')}">
+              ${pts !== 0 ? (pts > 0 ? `+${pts}đ` : `${pts}đ`) : (item.points > 0 ? `+${item.points}đ` : `${item.points}đ`)}
+            </span>
+          `;
+        } else if (item.type === 'counter') {
+          controlHtml = `
+            <span class="crit-pts ${item.isPenalty ? (pts < 0 ? 'penalty' : '') : (pts > 0 ? 'earned' : '')}">
+              ${pts !== 0 ? (pts > 0 ? `+${pts}đ` : `${pts}đ`) : (item.points > 0 ? `+${item.points}đ/lần` : `${item.points}đ/lần`)}
+            </span>
+            <div class="counter-ctrl">
+              <button type="button" class="counter-btn" data-action="drl-counter" data-id="${esc(item.id)}" data-delta="-1" aria-label="Giảm">−</button>
+              <span class="counter-val">${rawVal}</span>
+              <button type="button" class="counter-btn" data-action="drl-counter" data-id="${esc(item.id)}" data-delta="1" aria-label="Tăng">+</button>
+            </div>
+          `;
+        } else if (item.type === 'range') {
+          controlHtml = `<span class="crit-pts ${pts > 0 ? 'earned' : ''}">${pts > 0 ? `+${pts}đ` : `+${item.defaultVal}đ`}</span>`;
+          if (rawVal > 0) {
+            extraRowHtml = `
+              <div class="inline-select-row" style="margin-top:8px;">
+                <span style="font-size:11px;color:var(--text-muted);font-weight:600;">Mức điểm đạt:</span>
+                ${[5, 6, 7, 8, 9, 10].map(v => `
+                  <button type="button" class="mini-choice ${rawVal === v ? 'active' : ''}" data-action="drl-range-set" data-id="${esc(item.id)}" data-val="${v}">
+                    ${v}đ
+                  </button>
+                `).join('')}
+              </div>
+            `;
+          }
+        } else if (item.type === 'choice') {
+          controlHtml = `<span class="crit-pts ${item.isPenalty ? (pts < 0 ? 'penalty' : '') : (pts > 0 ? 'earned' : '')}">${pts !== 0 ? (pts > 0 ? `+${pts}đ` : `${pts}đ`) : 'Chọn mức'}</span>`;
+          extraRowHtml = `
+            <div class="inline-select-row" style="margin-top:8px;">
+              ${item.options.map(opt => `
+                <button type="button" class="mini-choice ${rawVal === opt.pts ? 'active' : ''}" data-action="drl-choice-set" data-id="${esc(item.id)}" data-val="${opt.pts}">
+                  ${esc(opt.label)}
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        const isCheckable = item.type === 'checkbox' || item.type === 'range' || item.type === 'counter';
+
+        return `
+          <div class="crit-card ${isActive ? 'active' : ''} ${item.isPenalty ? 'penalty' : ''}">
+            <div class="crit-top">
+              <div class="crit-check-area ${isCheckable ? 'clickable' : ''}" ${isCheckable ? `data-action="drl-toggle" data-id="${esc(item.id)}"` : ''}>
+                <div class="checkbox-box ${isActive ? 'checked' : ''} ${item.isPenalty ? 'penalty' : ''}">✓</div>
+                <div style="min-width:0;flex:1;">
+                  <div class="crit-badges">
+                    <span class="code-tag">TC ${esc(item.code)}</span>
+                    ${item.type === 'preset' ? `<span class="preset-tag">Điểm nền có sẵn</span>` : ''}
+                    ${item.type === 'gpa_sync' ? `<span class="preset-tag">Đồng bộ GPA</span>` : ''}
+                  </div>
+                  <div class="crit-title">${esc(item.title)}</div>
+                  <div class="crit-note">${esc(item.note)}</div>
+                </div>
+              </div>
+              <div class="crit-right">${controlHtml}</div>
+            </div>
+
+            ${extraRowHtml}
+
+            ${!item.isPenalty ? `
+              <div class="crit-footer">
+                <button type="button" class="proof-btn ${proofs.length > 0 ? 'has-proof' : ''}" data-action="open-proof-modal" data-id="${esc(item.id)}">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  <span>Minh chứng (${proofs.length})</span>
+                </button>
+                ${proofs.length > 0 ? `<span style="font-size:11px;color:var(--text-muted);max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(proofs[0].title)}</span>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 10. MODALS: ADD/EDIT COURSE, ADD SEMESTER, PROOFS, ALL PROOFS
+      // =========================================================================
+      let courseDraft = {
+        id: null,
+        name: '',
+        semesterId: 'hk1',
+        credits: 3,
+        customCreditMode: false,
+        score10: '',
+        letter: 'A'
+      };
+
+      function openModal(html) {
+        const backdrop = document.getElementById('modal-backdrop');
+        const panel = document.getElementById('modal-panel');
+        panel.innerHTML = html;
+        backdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        const backdrop = document.getElementById('modal-backdrop');
+        const panel = document.getElementById('modal-panel');
+        backdrop.classList.remove('open');
+        panel.innerHTML = '';
+      }
+
+      function openCourseModal(existingCourse) {
+        if (existingCourse) {
+          const cr = Number(existingCourse.credits) || 0;
+          courseDraft = {
+            id: existingCourse.id,
+            name: existingCourse.name,
+            semesterId: existingCourse.semesterId || 'hk1',
+            credits: cr,
+            customCreditMode: cr > 7,
+            score10: existingCourse.score10 !== undefined && existingCourse.score10 !== '' && existingCourse.score10 !== null ? String(existingCourse.score10) : '',
+            letter: existingCourse.letter || 'A'
+          };
+        } else {
+          const defaultSem = state.selectedSemester !== 'all'
+            ? state.selectedSemester
+            : (state.semesters[0] ? state.semesters[0].id : 'hk1');
+          courseDraft = {
+            id: null,
+            name: '',
+            semesterId: defaultSem,
+            credits: 3,
+            customCreditMode: false,
+            score10: '',
+            letter: 'A'
+          };
+        }
+        renderCourseModal();
+        setTimeout(() => {
+          const inp = document.getElementById('course-name-input');
+          if (inp) inp.focus();
+        }, 40);
+      }
+
+      function renderCourseModal() {
+        openModal(`
+          <div class="modal-head">
+            <h3 class="modal-title">${courseDraft.id ? 'Chỉnh sửa môn học' : 'Thêm môn học'}</h3>
+            <button type="button" class="icon-btn" data-action="close-modal" aria-label="Đóng">✕</button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Tên môn học</label>
+            <input type="text" id="course-name-input" class="input-box" placeholder="VD: Tư duy thiết kế, Kinh tế vi mô..." value="${esc(courseDraft.name)}" data-action="draft-name" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Học kỳ</label>
+            <select class="input-box" data-action="draft-semester">
+              ${state.semesters.map(s => `
+                <option value="${esc(s.id)}" ${s.id === courseDraft.semesterId ? 'selected' : ''}>${esc(s.name)}</option>
+              `).join('')}
+            </select>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Điểm hệ 10 (tùy chọn)</span>
+              <span class="field-hint">Tự quy đổi sang điểm chữ UEH</span>
+            </div>
+            <input type="text" inputmode="decimal" id="course-score10-input" class="input-box" placeholder="0–10 (VD: 8,5 hoặc 8.5)" value="${esc(courseDraft.score10)}" data-action="draft-score10" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Hoặc chọn nhanh điểm chữ UEH</label>
+            <div class="quick-grid-5" id="draft-letter-grid">
+              ${UEH_GRADES.map(g => `
+                <button type="button" class="pick-btn ${courseDraft.letter === g.letter ? 'active' : ''}" data-action="draft-letter-pick" data-letter="${g.letter}">
+                  <div>${g.letter}</div>
+                  <div style="font-size:9px;opacity:0.75;font-weight:600;">${g.gpa4.toFixed(1)}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Số tín chỉ</span>
+              <button type="button" style="font-size:11px;font-weight:700;color:var(--green);text-decoration:underline;" data-action="toggle-custom-credit">
+                ${courseDraft.customCreditMode ? 'Chọn nhanh 0–7' : 'Nhập số tùy ý'}
+              </button>
+            </div>
+            ${courseDraft.customCreditMode ? `
+              <input type="number" min="0" max="30" id="custom-credit-input" class="input-box" value="${courseDraft.credits}" data-action="draft-credit-input" />
+            ` : `
+              <div class="quick-grid-4">
+                ${[0, 1, 2, 3, 4, 5, 6, 7].map(cr => `
+                  <button type="button" class="pick-btn ${Number(courseDraft.credits) === cr ? 'active' : ''}" data-action="draft-credit-pick" data-val="${cr}">
+                    ${cr} TC
+                  </button>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <button type="button" class="btn-primary full" data-action="save-course">
+            ${courseDraft.id ? 'Lưu thay đổi' : 'Thêm vào bảng điểm'}
+          </button>
+        `);
+      }
+
+      function openAddSemesterModal() {
+        openModal(`
+          <div class="modal-head">
+            <h3 class="modal-title">Thêm học kỳ mới</h3>
+            <button type="button" class="icon-btn" data-action="close-modal">✕</button>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Tên học kỳ (VD: Học kỳ 3, HK Hè 2026)</label>
+            <input type="text" id="new-sem-input" class="input-box" placeholder="Học kỳ 3" />
+          </div>
+          <button type="button" class="btn-primary full" data-action="create-semester">Tạo học kỳ</button>
+        `);
+        setTimeout(() => {
+          const el = document.getElementById('new-sem-input');
+          if (el) el.focus();
+        }, 40);
+      }
+
+      // Proof Modal
+      let activeProofItemId = null;
+      let pendingProofImage = '';
+
+      function findDrlItem(id) {
+        for (let s = 0; s < DRL_SECTIONS.length; s++) {
+          const found = DRL_SECTIONS[s].items.find(i => i.id === id);
+          if (found) return found;
+        }
+        return null;
+      }
+
+      function openProofModal(itemId) {
+        activeProofItemId = itemId;
+        pendingProofImage = '';
+        renderProofModal();
+      }
+
+      function renderProofModal() {
+        const item = findDrlItem(activeProofItemId);
+        if (!item) return;
+        const list = state.drl.proofs[item.id] || [];
+
+        openModal(`
+          <div class="modal-head">
+            <div>
+              <h3 class="modal-title">Minh chứng tiêu chí ${esc(item.code)}</h3>
+              <p class="card-subtitle">${esc(item.title)}</p>
+            </div>
+            <button type="button" class="icon-btn" data-action="close-modal">✕</button>
+          </div>
+
+          <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:15px;padding:12px;margin-bottom:14px;">
+            <div class="field-group">
+              <label class="field-label">Tên hoạt động / Mô tả minh chứng</label>
+              <input type="text" id="proof-title-input" class="input-box" placeholder="VD: Ảnh chụp màn hình hoàn tất kê khai nội ngoại trú..." />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Đường dẫn (Google Drive / Cổng SV UEH)</label>
+              <input type="url" id="proof-link-input" class="input-box" placeholder="https://..." />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Ghi chú bổ sung (tùy chọn)</label>
+              <input type="text" id="proof-note-input" class="input-box" placeholder="VD: Mã hoạt động, ngày tham gia, vai trò BTC..." />
+            </div>
+            <div class="field-group" style="margin-bottom:10px;">
+              <label class="field-label">
+                <span>Tải ảnh minh chứng (tùy chọn)</span>
+                <span class="field-hint">Tự nén nhẹ</span>
+              </label>
+              <input type="file" accept="image/*" class="input-box" style="padding:8px;" data-action="proof-file-change" />
+              <div id="proof-preview-box">
+                ${pendingProofImage ? `<img src="${pendingProofImage}" class="proof-thumb" alt="Xem trước ảnh" />` : ''}
+              </div>
+            </div>
+            <button type="button" class="btn-primary full" data-action="add-proof-item">
+              + Lưu minh chứng
+            </button>
+          </div>
+
+          <div>
+            <div class="field-label" style="margin-bottom:8px;">
+              <span>Minh chứng đã lưu (${list.length})</span>
+            </div>
+            ${list.length === 0 ? `
+              <div style="text-align:center;padding:14px;border:1px dashed var(--border);border-radius:12px;font-size:12px;color:var(--text-muted);">
+                Chưa có minh chứng nào cho tiêu chí này.
+              </div>
+            ` : list.map(pr => `
+              <div class="proof-item-card">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-size:13px;font-weight:700;color:var(--text-main);">${esc(pr.title)}</div>
+                    <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Lưu ngày ${esc(pr.createdAt || '')}</div>
+                    ${pr.note ? `<div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${esc(pr.note)}</div>` : ''}
+                    ${pr.link ? `
+                      <div style="margin-top:4px;">
+                        <a href="${esc(pr.link)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--green);word-break:break-all;text-decoration:underline;">
+                          ${esc(pr.link)}
+                        </a>
+                      </div>
+                    ` : ''}
+                  </div>
+                  <button type="button" class="icon-btn del" data-action="delete-proof-item" data-proof-id="${esc(pr.id)}" title="Xóa">✕</button>
+                </div>
+                ${pr.imageData ? `<img src="${pr.imageData}" class="proof-thumb" alt="Ảnh minh chứng" />` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `);
+      }
+
+      function openAllProofsModal() {
+        const entries = [];
+        for (let s = 0; s < DRL_SECTIONS.length; s++) {
+          const sec = DRL_SECTIONS[s];
+          for (let i = 0; i < sec.items.length; i++) {
+            const it = sec.items[i];
+            const list = state.drl.proofs[it.id] || [];
+            for (let j = 0; j < list.length; j++) {
+              entries.push({ item: it, proof: list[j] });
+            }
+          }
+        }
+
+        openModal(`
+          <div class="modal-head">
+            <div>
+              <h3 class="modal-title">Kho minh chứng tổng hợp (${entries.length})</h3>
+              <p class="card-subtitle">Toàn bộ minh chứng rèn luyện đã lưu</p>
+            </div>
+            <button type="button" class="icon-btn" data-action="close-modal">✕</button>
+          </div>
+          ${entries.length === 0 ? `
+            <div style="text-align:center;padding:22px;border:1px dashed var(--border);border-radius:14px;font-size:12px;color:var(--text-muted);">
+              Bạn chưa lưu minh chứng nào. Bấm nút "Minh chứng" ngay dưới từng tiêu chí để đính kèm.
+            </div>
+          ` : entries.map(e => `
+            <div class="proof-item-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                <span class="code-tag">TC ${esc(e.item.code)}</span>
+                <button type="button" style="font-size:11px;color:var(--green);font-weight:700;" data-action="open-proof-modal" data-id="${esc(e.item.id)}">Mở tiêu chí ›</button>
+              </div>
+              <div style="font-size:13px;font-weight:700;color:var(--text-main);">${esc(e.proof.title)}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${esc(e.item.title)}</div>
+              ${e.proof.note ? `<div style="font-size:11px;color:var(--text-main);margin-top:4px;">Ghi chú: ${esc(e.proof.note)}</div>` : ''}
+              ${e.proof.link ? `
+                <div style="margin-top:4px;">
+                  <a href="${esc(e.proof.link)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--green);word-break:break-all;text-decoration:underline;">
+                    ${esc(e.proof.link)}
+                  </a>
+                </div>
+              ` : ''}
+              ${e.proof.imageData ? `<img src="${e.proof.imageData}" class="proof-thumb" alt="Ảnh minh chứng" />` : ''}
+            </div>
+          `).join('')}
+        `);
+      }
+
+      // =========================================================================
+      // 11. EVENT DELEGATION (NO RE-RENDER ON TEXT/NUMBER TYPING)
+      // =========================================================================
+      const appShell = document.getElementById('app-shell');
+
+      function closeDataMenu() {
+        const menu = document.getElementById('data-dropdown-menu');
+        if (menu) menu.classList.remove('open');
+      }
+
+      appShell.addEventListener('click', function (e) {
+        const target = e.target.closest('[data-action]');
+        if (!target) {
+          if (!e.target.closest('.dropdown-wrap')) closeDataMenu();
+          return;
+        }
+        const action = target.getAttribute('data-action');
+
+        if (action === 'toggle-data-menu') {
+          const menu = document.getElementById('data-dropdown-menu');
+          if (menu) menu.classList.toggle('open');
+          return;
+        }
+
+        if (action !== 'toggle-data-menu') {
+          closeDataMenu();
+        }
+
+        if (action === 'backdrop-close') {
+          if (e.target === document.getElementById('modal-backdrop')) closeModal();
+          return;
+        }
+        if (action === 'close-modal') {
+          closeModal();
+          return;
+        }
+        if (action === 'switch-page') {
+          const page = target.getAttribute('data-page');
+          if (page === 'gpa' || page === 'drl') {
+            state.activePage = page;
+            saveState();
+            renderApp();
+          }
+          return;
+        }
+        if (action === 'set-scale') {
+          state.gpaScale = target.getAttribute('data-scale') === '10' ? '10' : '4';
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'select-semester') {
+          state.selectedSemester = target.getAttribute('data-sem') || 'all';
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'open-add-sem') {
+          openAddSemesterModal();
+          return;
+        }
+        if (action === 'create-semester') {
+          const inp = document.getElementById('new-sem-input');
+          const name = (inp ? inp.value : '').trim() || `Học kỳ ${state.semesters.length + 1}`;
+          const newId = 'sem_' + Date.now();
+          state.semesters.push({ id: newId, name });
+          state.selectedSemester = newId;
+          saveState();
+          closeModal();
+          renderApp();
+          showToast(`Đã tạo ${name}`, false);
+          return;
+        }
+
+        // Course Add / Edit / Delete / Undo
+        if (action === 'open-course-modal') {
+          openCourseModal(null);
+          return;
+        }
+        if (action === 'edit-course') {
+          const id = target.getAttribute('data-id');
+          const found = state.courses.find(c => c.id === id);
+          if (found) openCourseModal(found);
+          return;
+        }
+        if (action === 'delete-course') {
+          const id = target.getAttribute('data-id');
+          const idx = state.courses.findIndex(c => c.id === id);
+          if (idx !== -1) {
+            lastDeletedCourse = { course: state.courses[idx], index: idx };
+            state.courses.splice(idx, 1);
+            saveState();
+            renderApp();
+            showToast('Đã xóa môn học', true);
+          }
+          return;
+        }
+        if (action === 'undo-delete-course') {
+          if (lastDeletedCourse) {
+            state.courses.splice(lastDeletedCourse.index, 0, lastDeletedCourse.course);
+            lastDeletedCourse = null;
+            saveState();
+            renderApp();
+            showToast('Đã hoàn tác môn học', false);
+          }
+          return;
+        }
+        if (action === 'draft-letter-pick') {
+      courseDraft.letter = target.getAttribute('data-letter') || 'A';
+      const gObj = letterToGrade(courseDraft.letter);
+      courseDraft.score10 = gObj.default10 > 0 ? String(gObj.default10) : '0';
+      const s10Inp = document.getElementById('course-score10-input');
+      if (s10Inp) s10Inp.value = courseDraft.score10;
+      const btns = document.querySelectorAll('#draft-letter-grid .pick-btn');
+      btns.forEach(b => b.classList.toggle('active', b.getAttribute('data-letter') === courseDraft.letter));
+      return;
+    }
+        if (action === 'draft-credit-pick') {
+          courseDraft.credits = Number(target.getAttribute('data-val')) || 0;
+          renderCourseModal();
+          return;
+        }
+        if (action === 'toggle-custom-credit') {
+          courseDraft.customCreditMode = !courseDraft.customCreditMode;
+          renderCourseModal();
+          return;
+        }
+        if (action === 'save-course') {
+          const name = (courseDraft.name || '').trim();
+          if (!name) {
+            showToast('Vui lòng nhập tên môn học', false);
+            const inp = document.getElementById('course-name-input');
+            if (inp) inp.focus();
+            return;
+          }
+          const parsedS10 = parseFlexNumber(courseDraft.score10);
+          const validS10 = (!isNaN(parsedS10) && parsedS10 >= 0 && parsedS10 <= 10)
+            ? Math.round(parsedS10 * 100) / 100
+            : '';
+          const payload = {
+            id: courseDraft.id || ('c_' + Date.now()),
+            name,
+            semesterId: courseDraft.semesterId || 'hk1',
+            credits: Math.max(0, Number(courseDraft.credits) || 0),
+            letter: courseDraft.letter,
+            score10: validS10
+          };
+          if (courseDraft.id) {
+            const idx = state.courses.findIndex(c => c.id === courseDraft.id);
+            if (idx !== -1) state.courses[idx] = payload;
+            showToast(`Đã cập nhật "${name}"`, false);
+          } else {
+            state.courses.push(payload);
+            showToast(`Đã thêm "${name}"`, false);
+          }
+          saveState();
+          closeModal();
+          renderApp();
+          return;
+        }
+
+        // Goal Planner Preset Pick
+        if (action === 'goal-preset-pick') {
+          state.goalPlanner.targetGpa = target.getAttribute('data-val') || '3.60';
+          saveState();
+          renderApp();
+          return;
+        }
+
+        // Component Tool Rows & Save to GPA
+        if (action === 'add-comp-row') {
+          state.compTool.components.push({
+            id: 'cmp_' + Date.now(),
+            name: `Cột ${state.compTool.components.length + 1}`,
+            weight: '0',
+            score: ''
+          });
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'delete-comp-row') {
+          const cmpId = target.getAttribute('data-cmp-id');
+          if (state.compTool.components.length <= 1) {
+            showToast('Cần giữ ít nhất 1 cột điểm', false);
+            return;
+          }
+          state.compTool.components = state.compTool.components.filter(c => c.id !== cmpId);
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'reset-comp-rows') {
+          state.compTool.components = createDefaultComponents();
+          saveState();
+          renderApp();
+          showToast('Đã đặt lại Chuyên cần 10%, Giữa kỳ 40%, Cuối kỳ 50%', false);
+          return;
+        }
+        if (action === 'save-comp-to-gpa') {
+          const res = evaluateComponentTool();
+          if (res.mode !== 'full') return;
+          const subjName = (state.compTool.subjectName || '').trim() || 'Môn học mới';
+          const defaultSem = state.selectedSemester !== 'all'
+            ? state.selectedSemester
+            : (state.semesters[0] ? state.semesters[0].id : 'hk1');
+
+          const existing = state.courses.find(c => c.name.trim().toLowerCase() === subjName.toLowerCase());
+          if (existing) {
+            existing.score10 = res.final10;
+            existing.letter = res.gradeObj.letter;
+          } else {
+            state.courses.push({
+              id: 'c_' + Date.now(),
+              name: subjName,
+              semesterId: defaultSem,
+              credits: 3,
+              letter: res.gradeObj.letter,
+              score10: res.final10
+            });
+          }
+          saveState();
+          renderApp();
+          showToast(`Đã lưu "${subjName}" (${res.final10.toFixed(2)} - ${res.gradeObj.letter}) vào bảng GPA`, false);
+          return;
+        }
+
+        // Data Menu Actions
+        if (action === 'load-sample') {
+          const curPage = state.activePage;
+          state = createSampleState();
+          state.activePage = curPage;
+          saveState();
+          renderApp();
+          showToast('Đã nạp dữ liệu mẫu sinh viên UEH', false);
+          return;
+        }
+        if (action === 'export-json') {
+          const dataStr = JSON.stringify({
+            exportedAt: new Date().toISOString(),
+            gpaSummary: calculateGPA(state.courses),
+            drlSummary: calculateDRL(),
+            state
+          }, null, 2);
+          const blob = new Blob([dataStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'student-growth-tracker-ueh.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Đã xuất tệp JSON', false);
+          return;
+        }
+        if (action === 'confirm-reset-all') {
+          openModal(`
+            <div class="modal-head">
+              <h3 class="modal-title">Xóa tất cả dữ liệu?</h3>
+              <button type="button" class="icon-btn" data-action="close-modal">✕</button>
+            </div>
+            <p class="card-subtitle" style="margin-bottom:14px;">
+              Toàn bộ danh sách môn học, cấu hình điểm thành phần và dữ liệu điểm rèn luyện sẽ trở về trạng thái trống ban đầu.
+            </p>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-secondary" style="flex:1;" data-action="close-modal">Hủy</button>
+              <button type="button" class="btn-primary" style="flex:1;background:var(--danger);color:#fff;" data-action="reset-all-now">Xóa tất cả</button>
+            </div>
+          `);
+          return;
+        }
+        if (action === 'reset-all-now') {
+          const curPage = state.activePage;
+          state = createInitialState();
+          state.activePage = curPage;
+          saveState();
+          closeModal();
+          renderApp();
+          showToast('Đã xóa tất cả dữ liệu', false);
+          return;
+        }
+
+        // DRL Actions
+        if (action === 'toggle-base50') {
+          state.drl.includeBase50 = !state.drl.includeBase50;
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'toggle-sync-gpa') {
+          state.drl.syncGpaAuto = !state.drl.syncGpaAuto;
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'drl-manual-gpa') {
+          state.drl.values['2.2.1'] = Number(target.getAttribute('data-val')) || 0;
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'drl-filter') {
+          state.drl.filterMode = target.getAttribute('data-mode') || 'all';
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'clear-drl-search') {
+          state.drl.searchQuery = '';
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'toggle-penalties') {
+          state.drl.showPenalties = !state.drl.showPenalties;
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'drl-toggle') {
+          const id = target.getAttribute('data-id');
+          const item = findDrlItem(id);
+          if (!item) return;
+          const cur = Number(state.drl.values[id] || 0);
+          if (cur > 0) {
+            delete state.drl.values[id];
+          } else {
+            state.drl.values[id] = item.type === 'range' ? item.defaultVal : 1;
+            if (item.exclusiveWith) delete state.drl.values[item.exclusiveWith];
+          }
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'drl-counter') {
+          const id = target.getAttribute('data-id');
+          const delta = Number(target.getAttribute('data-delta')) || 0;
+          const item = findDrlItem(id);
+          if (!item) return;
+          const cur = Number(state.drl.values[id] || 0);
+          const next = Math.max(0, Math.min(item.maxCount || 10, cur + delta));
+          if (next === 0) delete state.drl.values[id];
+          else state.drl.values[id] = next;
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'drl-range-set') {
+          const id = target.getAttribute('data-id');
+          state.drl.values[id] = Number(target.getAttribute('data-val')) || 5;
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'drl-choice-set') {
+          const id = target.getAttribute('data-id');
+          const val = Number(target.getAttribute('data-val')) || 0;
+          if (Number(state.drl.values[id] || 0) === val) delete state.drl.values[id];
+          else state.drl.values[id] = val;
+          saveState();
+          renderApp();
+          return;
+        }
+        if (action === 'open-proof-modal') {
+          openProofModal(target.getAttribute('data-id'));
+          return;
+        }
+        if (action === 'open-all-proofs-modal') {
+          openAllProofsModal();
+          return;
+        }
+        if (action === 'add-proof-item') {
+          if (!activeProofItemId) return;
+          const titleEl = document.getElementById('proof-title-input');
+          const linkEl = document.getElementById('proof-link-input');
+          const noteEl = document.getElementById('proof-note-input');
+          const title = (titleEl ? titleEl.value : '').trim();
+          const link = (linkEl ? linkEl.value : '').trim();
+          const note = (noteEl ? noteEl.value : '').trim();
+          if (!title && !link && !note && !pendingProofImage) {
+            showToast('Vui lòng nhập tên hoạt động, đường dẫn hoặc chọn ảnh', false);
+            return;
+          }
+          if (!state.drl.proofs[activeProofItemId]) state.drl.proofs[activeProofItemId] = [];
+          const now = new Date();
+          const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+          state.drl.proofs[activeProofItemId].push({
+            id: 'pr_' + Date.now(),
+            title: title || 'Minh chứng đính kèm',
+            link,
+            note,
+            imageData: pendingProofImage,
+            createdAt: dateStr
+          });
+          pendingProofImage = '';
+          saveState();
+          renderProofModal();
+          renderApp();
+          showToast('Đã lưu minh chứng', false);
+          return;
+        }
+        if (action === 'delete-proof-item') {
+          const proofId = target.getAttribute('data-proof-id');
+          if (!activeProofItemId || !state.drl.proofs[activeProofItemId]) return;
+          state.drl.proofs[activeProofItemId] = state.drl.proofs[activeProofItemId].filter(p => p.id !== proofId);
+          saveState();
+          renderProofModal();
+          renderApp();
+          showToast('Đã xóa minh chứng', false);
+        }
+      });
+
+      // Live Input Event Delegation: updates result panel ONLY without re-rendering <input>
+      appShell.addEventListener('input', function (e) {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.getAttribute('data-action');
+
+        if (action === 'draft-name') {
+          courseDraft.name = target.value;
+          return;
+        }
+
+        if (action === 'draft-credit-input') {
+          courseDraft.credits = Math.max(0, Number(target.value) || 0);
+          return;
+        }
+
+        if (action === 'draft-score10') {
+          courseDraft.score10 = target.value;
+          const parsed = parseFlexNumber(target.value);
+          if (!isNaN(parsed) && parsed >= 0 && parsed <= 10) {
+            const g = score10ToGrade(parsed);
+            courseDraft.letter = g.letter;
+            const btns = document.querySelectorAll('#draft-letter-grid .pick-btn');
+            btns.forEach(b => b.classList.toggle('active', b.getAttribute('data-letter') === g.letter));
+          }
+          return;
+        }
+
+        if (action === 'goal-target-input') {
+          state.goalPlanner.targetGpa = target.value;
+          saveState();
+          const box = document.getElementById('goal-planner-result');
+          if (box) box.innerHTML = renderGoalPlannerResultHtml(calculateGPA(state.courses));
+          return;
+        }
+
+        if (action === 'goal-remcr-input') {
+          state.goalPlanner.remainingCredits = target.value;
+          saveState();
+          const box = document.getElementById('goal-planner-result');
+          if (box) box.innerHTML = renderGoalPlannerResultHtml(calculateGPA(state.courses));
+          return;
+        }
+
+        if (action === 'comp-subject-name') {
+          state.compTool.subjectName = target.value;
+          saveState();
+          return;
+        }
+
+        if (action === 'comp-field-input') {
+          const cmpId = target.getAttribute('data-cmp-id');
+          const field = target.getAttribute('data-field');
+          const cmp = state.compTool.components.find(c => c.id === cmpId);
+          if (!cmp) return;
+          cmp[field] = target.value;
+          saveState();
+
+          const evalComp = evaluateComponentTool();
+          const badge = document.getElementById('comp-weight-badge');
+          if (badge) {
+            badge.textContent = `Tổng ${evalComp.totalWeight}%`;
+            badge.classList.toggle('warn', evalComp.totalWeight !== 100);
+          }
+          const resBox = document.getElementById('comp-calc-result');
+          if (resBox) {
+            resBox.innerHTML = renderCompResultHtml(evalComp);
+          }
+          return;
+        }
+
+        if (action === 'change-target-drl') {
+          state.drl.targetDrl = Math.max(50, Math.min(100, Number(target.value) || 85));
+          saveState();
+          renderApp();
+          return;
+        }
+
+        if (action === 'drl-search') {
+          state.drl.searchQuery = target.value;
+          const pos = target.selectionStart;
+          saveState();
+          renderApp();
+          const nextSearch = document.getElementById('drl-search-input');
+          if (nextSearch) {
+            nextSearch.focus();
+            if (pos !== null) nextSearch.setSelectionRange(pos, pos);
+          }
+        }
+      });
+
+      appShell.addEventListener('change', function (e) {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.getAttribute('data-action');
+
+        if (action === 'draft-semester') {
+          courseDraft.semesterId = target.value;
+          return;
+        }
+
+        if (action === 'proof-file-change') {
+          const file = target.files && target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              const canvas = document.createElement('canvas');
+              const maxW = 540;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxW) {
+                h = Math.round((h * maxW) / w);
+                w = maxW;
+              }
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              pendingProofImage = canvas.toDataURL('image/jpeg', 0.7);
+              const box = document.getElementById('proof-preview-box');
+              if (box) {
+                box.innerHTML = `<img src="${pendingProofImage}" class="proof-thumb" alt="Xem trước ảnh" />`;
+              }
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      // Boot
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
